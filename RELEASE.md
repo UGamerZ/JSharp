@@ -40,6 +40,8 @@ Extract the full archive and open a terminal there. See `START.md` for instructi
 - J# は行単位で C# の一部に対応します。診断は主にロシア語です。利用者の権限で動作するため、信頼できるコードだけを実行してください。
 - J# поддерживает построчное подмножество C#. Диагностика в основном на русском. Запускайте только доверенный код, он выполняется с вашими правами.
 
-Linux x64 was tested locally. Other builds were cross-compiled. Windows and macOS builds have no publisher signature or notarization.<br>
-Linux x64 で動作を確認しました。他の環境向けにはクロスコンパイルしました。Windows 版と macOS 版には発行元の署名や公証がありません。<br>
-Проверено запуском на Linux x64. Остальные версии собраны кросс-компиляцией. У сборок Windows и macOS нет подписи издателя и нотариализации.
+[GitHub Actions · Windows / macOS / Linux × x64 / ARM64](https://github.com/UGamerZ/JSharp/actions/runs/49899917741)
+
+All six packaged compilers ran `Hello.jsh` and `Checks.jsh` and validated `Kissa.jsh`. Windows and macOS builds have no publisher signature or notarization.<br>
+全 6 環境で配布用のコンパイラーを使って `Hello.jsh` と `Checks.jsh` を実行し、`Kissa.jsh` を検査しました。Windows 版と macOS 版には発行元の署名や公証がありません。<br>
+На всех шести платформах запустили `Hello.jsh` и `Checks.jsh` и проверили `Kissa.jsh` с помощью компилятора из архива. У сборок Windows и macOS нет подписи издателя и нотариализации.
