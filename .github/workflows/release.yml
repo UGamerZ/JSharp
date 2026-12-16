@@ -1,0 +1,115 @@
+name: Package JSharp
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag with a draft release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the tag and draft
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent
+          test "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = true
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build archives from the tagged sources
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          python3 tools/build_docs.py
+          git diff --exit-code
+          python3 tools/package.py
+          cp docs/reference.html dist/
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 6
+          test -f "JSharp-${TAG#v}-linux-x64.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Run the packaged compiler
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          RID: ${{ matrix.rid }}
+        run: |
+          folder="JSharp-${TAG#v}-$RID"
+          if [[ $RID == win-* ]]; then
+            unzip -q "$folder.zip"
+            exe=./jsharp.exe
+          else
+            tar xzf "$folder.tar.gz"
+            exe=./jsharp
+          fi
+          cd "$folder"
+          test "$("$exe" --version | tr -d '\r')" = "J# ${TAG#v}"
+          test "$("$exe" run examples/Hello.jsh | tr -d '\r')" = "Hello, world!"
+          "$exe" run examples/Checks.jsh
+          "$exe" check examples/Kissa.jsh
+
+  attach:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - name: Attach verified archives to the draft
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          test "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = true
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" ./*.tar.gz ./*.zip SHA256SUMS.txt reference.html
