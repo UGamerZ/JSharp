@@ -1,17 +1,10 @@
-![J# — 今日は · A polite C# dialect](docs/banner.svg)
+# J#
 
-<p align="center">
-  <a href="README.en.md"><strong>English</strong></a>　·　
-  <a href="README.ja.md"><strong>日本語</strong></a>　·　
-  <a href="README.ru.md"><strong>Русский</strong></a>　｜　
-  <a href="https://github.com/UGamerZ/JSharp/releases/tag/v0.5.0"><strong>↓ v0.5.0</strong></a>
-</p>
+[English](README.en.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-**J#** is a tiny C# dialect with Japanese grammar. Greet the reader, introduce your program and apologize every 20 lines. The compiler checks your manners.
-
-**J#** は日本語の文法を取り入れた小さな C# 方言です。あいさつと自己紹介を忘れずに、20 行ごとにおわびを。礼儀もコンパイラーが確認します。
-
-**J#** — диалект C# с японской грамматикой. Поздоровайтесь, представьтесь и извиняйтесь каждые 20 строк. За вежливостью следит компилятор.
+A C# dialect with Japanese grammar.<br>
+日本語の文法を取り入れた C# 方言です。<br>
+Диалект C# с японской грамматикой.
 
 ```jsh
 今日は
@@ -25,6 +18,12 @@ intのamyとleoとmiaは2と1と0です
 ありがとうございました
 ```
 
+The program prints `More tea?` if anyone has an empty cup.<br>
+誰か一人でもお茶がなくなると、`More tea?` と表示します。<br>
+Если хотя бы у одного гостя закончился чай, программа выведет `More tea?`.
+
+## Particles · 助詞 · Частицы
+
 | J# | C# | English · 日本語 · Русский |
 |---|---|---|
 | `intのxとyは0です` | `int x = 0, y = 0;` | Share a type · 型を共有 · Общий тип |
@@ -33,7 +32,21 @@ intのamyとleoとmiaは2と1と0です
 | `xとyさんはyとxさんです` | `(x, y) = (y, x);` | Swap · 交換 · Обмен |
 | `xsさんのうち(>= 60)だけ` | `xs.Where(x => x >= 60)` | Filter · 絞り込み · Отбор |
 
-## Download · ダウンロード · Скачать
+## Grammar · 文法 · Грамматика
+
+Start with `今日は`, introduce the program with `です` and close with `ありがとうございました`. The compiler expects an apology every 20 lines.<br>
+`今日は` で始め、`です` で名乗り、最後に `ありがとうございました` と書きます。20 行ごとにおわびが必要です。<br>
+Начните с `今日は`, представьтесь через `です` и завершите программу словом `ありがとうございました`. Каждые 20 строк компилятор ждёт извинения.
+
+| | Grammar · 文法 · Грамматика | Dictionary · 辞書 · Словарь |
+|---|---|---|
+| English | [17 chapters](README.en.md) | [555 entries](docs/dictionary.en.md) |
+| 日本語 | [全 17 章](README.ja.md) | [555 項目](docs/dictionary.ja.md) |
+| Русский | [17 разделов](README.ru.md) | [555 статей](docs/dictionary.ru.md) |
+
+[20 examples · サンプル · Примеры](examples)　·　[Offline HTML · オフライン版 · Справочник](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/reference.html)　·　[VS Code](.vscode/jsharp.code-snippets)
+
+## [J# 0.5.0](https://github.com/UGamerZ/JSharp/releases/tag/v0.5.0)
 
 | Platform | x64 | ARM64 |
 |---|---|---|
@@ -60,16 +73,6 @@ Extract the entire archive. The runtime is included. Run only trusted scripts.<b
 ./jsharp run examples/Hello.jsh
 ./jsharp emit examples/Checks.jsh
 ```
-
-## Explore · 学ぶ · Изучить
-
-| | 17 | 555 |
-|---|---|---|
-| English | [Chapters](README.en.md) | [Dictionary entries](docs/dictionary.en.md) |
-| 日本語 | [ガイド](README.ja.md) | [辞書](docs/dictionary.ja.md) |
-| Русский | [Разделы руководства](README.ru.md) | [Статьи словаря](docs/dictionary.ru.md) |
-
-[20 examples · サンプル · Примеры](examples)　·　[Offline HTML · オフライン版 · Справочник](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/reference.html)　·　[VS Code](.vscode/jsharp.code-snippets)
 
 ## From source · ソースから実行 · Из исходников
 
