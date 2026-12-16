@@ -1,4 +1,4 @@
-# J# 0.6    C# / .NET
+# J# 0.7    C# / .NET
 [keyword]
 # Базовые типы	Built-in types	組み込み型
 整数	int	32-битное целое	32-bit integer	32 ビット符号付き整数

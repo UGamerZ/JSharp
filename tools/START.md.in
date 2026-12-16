@@ -4,17 +4,23 @@
 
 ## English
 
+English is the default. Put `--lang ja` or `--lang ru` before a command to switch the compiler and Roslyn diagnostics. Set `JSHARP_LANG` to `en`, `ja` or `ru` to choose a default for your shell.
+
 Extract the entire archive and open a terminal in the extracted folder. Keep the runtime files next to the launcher. No SDK is needed. Linux builds target glibc. The Windows and macOS builds have no publisher signature or notarization. Run only trusted scripts. They execute with your permissions.
 
 Open [reference.html](reference.html) in a browser to search the dictionary offline. Try changing `も` to `か` in [Checks.jsh](examples/Checks.jsh) and compare the generated C# with `emit`.
 
 ## 日本語
 
+表示言語の既定値は英語です。コマンドの前に `--lang ja` を付けると、コンパイラーと Roslyn の診断が日本語になります。環境変数 `JSHARP_LANG` に `ja`、`en`、`ru` のいずれかを設定すると、シェルの既定値を変更できます。
+
 アーカイブをすべて展開し、展開先のフォルダーでターミナルを開きます。実行ファイルとランタイムは同じ場所に置いてください。SDK は不要です。Linux 版は glibc 向けです。Windows 版と macOS 版には発行元の署名や公証がありません。スクリプトは利用者の権限で実行されるので、信頼できるものだけを実行してください。
 
 [reference.html](reference.html) をブラウザーで開くと、オフラインで辞書を検索できます。[Checks.jsh](examples/Checks.jsh) の `も` を `か` に変えて、`emit` で生成した C# を比べてみましょう。
 
 ## Русский
+
+По умолчанию компилятор отвечает на английском. Добавьте `--lang ru` перед командой для русских сообщений J# и Roslyn. Переменная окружения `JSHARP_LANG` задаёт язык для всей сессии. Доступны `en`, `ja` и `ru`.
 
 Распакуйте архив целиком и откройте терминал в полученной папке. Оставьте файлы среды выполнения рядом с программой. Устанавливать SDK не нужно. Сборки Linux рассчитаны на glibc. У версий для Windows и macOS нет подписи издателя и нотариализации. Запускайте только доверенные скрипты. Они выполняются с вашими правами.
 

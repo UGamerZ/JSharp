@@ -72,7 +72,7 @@ static class Vocabulary
         int line = id.GetLocation().GetMappedLineSpan().StartLinePosition.Line + 1;
         var table = symbol is ITypeSymbol or INamespaceSymbol ? Types : Members;
         var jp = table.FirstOrDefault(p => p.Value == id.Text).Key;
-        if (jp != null) throw new LanguageError(line, $"В библиотеке J# «{id}» пишется «{jp}»");
+        if (jp != null) throw new LanguageError(line, Messages.SystemName(id.Text, jp));
     }
 
     // Bind from the inside out. A translated method can determine the receiver

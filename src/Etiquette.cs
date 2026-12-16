@@ -24,26 +24,26 @@ static class Etiquette
     public static string Validate(string[] lines)
     {
         if (lines.Length == 0 || Phrase(lines[0]) != "今日は")
-            throw new LanguageError(1, "Сначала поздоровайтесь. Первая строка — 今日は. Компилятор тоже человек. Почти.");
+            throw new LanguageError(1, Messages.Greeting);
         var intro = Regex.Match(lines.Length < 2 ? "" : Phrase(lines[1]),
             @"^([\p{L}_][\p{L}\d_]*?)(です|と申します|でございます)$");
         if (!intro.Success)
-            throw new LanguageError(2, "Представьтесь, например Sakuraです или Sakuraと申します. Визитку можно не прикладывать.");
+            throw new LanguageError(2, Messages.Introduction);
         for (int i = Interval; i <= lines.Length; i += Interval)
         {
             if (IsApology(lines[i - 1])) continue;
             string hint = i switch
             {
-                20 => "Собеседник впервые взглянул на часы.",
-                40 => "Собеседник вежливо закрыл ноутбук.",
-                60 => "У собеседника остыл чай.",
-                80 => "Собеседник уже в пальто.",
-                _ => "Собеседник ушёл. Извинитесь перед его креслом."
+                20 => Messages.Watch,
+                40 => Messages.Laptop,
+                60 => Messages.ColdTea,
+                80 => Messages.Coat,
+                _ => Messages.Chair
             };
-            throw new LanguageError(i, $"{hint} Пора извиниться — {ApologyAt(i)}");
+            throw new LanguageError(i, Messages.Apologize(hint, ApologyAt(i)));
         }
         if (lines.Length < 3 || Phrase(lines[^1]) != "ありがとうございました")
-            throw new LanguageError(Math.Max(lines.Length, 3), "В конце поблагодарите собеседника — ありがとうございました. Даже если он ушёл.");
+            throw new LanguageError(Math.Max(lines.Length, 3), Messages.Farewell);
         return intro.Groups[1].Value;
     }
 
@@ -73,7 +73,7 @@ static class Etiquette
     }
 
     // Count source tokens only. Generated C#, string contents and comments have no manners.
-    public static string Report(string name, string[] lines, string language)
+    public static string Report(string name, string[] lines)
     {
         int honorifics = 0, breaks = 0, apologies = 0;
         for (int i = 2; i < lines.Length - 1; i++)
@@ -85,21 +85,20 @@ static class Etiquette
                 if (token == "お茶にし") breaks++;
             }
         }
-        string Text(string ru, string en, string ja) => language switch { "ja" => ja, "en" => en, _ => ru };
         var stamp = (apologies, breaks, honorifics) switch
         {
-            (>= 5, _, _) => Text("Отдел извинений просит прощения за задержку с ответом.",
+            (>= 5, _, _) => Messages.Text("Отдел извинений просит прощения за задержку с ответом.",
                 "The Apologies Department apologizes for the late reply.", "お詫び課より、返信の遅れをお詫び申し上げます。"),
-            (_, >= 2, _) => Text("Заседание перенесено в чайную.",
+            (_, >= 2, _) => Messages.Text("Заседание перенесено в чайную.",
                 "The meeting has moved to the tea room.", "会議の会場は茶室に変更となりました。"),
-            (_, 1, _) => Text("Компилятору тоже чай, пожалуйста. Без сахара.",
+            (_, 1, _) => Messages.Text("Компилятору тоже чай, пожалуйста. Без сахара.",
                 "The compiler would also like tea. No sugar, please.", "コンパイラーにもお茶を一杯。お砂糖は結構です。"),
-            (_, _, 0) => Text("Ни одной переменной не побеспокоили.",
+            (_, _, 0) => Messages.Text("Ни одной переменной не побеспокоили.",
                 "No variables were disturbed.", "変数の皆様にはご迷惑をおかけしませんでした。"),
-            _ => Text("Все переменные поклонились в ответ.",
+            _ => Messages.Text("Все переменные поклонились в ответ.",
                 "The variables bowed back.", "変数一同、お辞儀をお返ししました。")
         };
-        return Text(
+        return Messages.Text(
             $"㊞ {name} · Обращений — {honorifics}, извинений — {apologies}, чаепитий — {breaks}",
             $"㊞ {name} · Honorifics {honorifics} · Apologies {apologies} · Tea breaks {breaks}",
             $"㊞ {name} · 敬称 {honorifics} 回 · お詫び {apologies} 回 · お茶 {breaks} 回") + Environment.NewLine + stamp;

@@ -1,10 +1,11 @@
-# J# 0.6 · Polite C#
+# J# 0.7 · Polite C#
 
 [J#](../README.md) · [Русский](guide.ru.md) · [English](guide.en.md) · [日本語](guide.ja.md)
 
 [Offline reference](reference.html) · [Dictionary (570)](dictionary.en.md) · [Examples](#examples)
 
 - [Polite C#](#start)
+- [Compiler language](#language)
 - [も and か · All or any](#checks)
 - [Etiquette and lines](#etiquette)
 - [The etiquette committee](#keigo)
@@ -55,6 +56,23 @@ dotnet run --project src -- run examples/Hello.jsh
 `run` executes a script and puts extra arguments in `argsさん`. `check` validates etiquette, grammar and types without running it. `emit` prints C#. `polish` writes corrected text to standard output. Always redirect it to a different file.
 
 The `words` command performs a substring search. A language flag includes descriptions in all three languages in the search. Use `--help ru`, `--help en` or `--help ja` for command help.
+
+<a id="language"></a>
+
+## Compiler language
+
+J# defaults to English (`en`) regardless of the system language. Put `--lang ru` or `--lang ja` before a command to switch help, hints, J# and Roslyn diagnostics, file messages and the etiquette report. The form `--lang=ru` also works.
+
+```sh
+./jsharp check examples/Hello.jsh
+./jsharp --lang ja check examples/Boardroom.jsh --keigo
+./jsharp --lang ru words WriteLine
+./jsharp --lang en run examples/Checks.jsh
+```
+
+In Bash or Zsh use `export JSHARP_LANG=ru`. In PowerShell use `$env:JSHARP_LANG = "ru"`. For Japanese replace `ru` with `ja`. A command line flag overrides the environment. The shortcuts `--help ja`, `words --ja` and `check file.jsh --keigo ja` override the global flag.
+
+Without a language setting, `words` keeps its two J# and C# columns. Selecting a language adds a description. After the file name in `run`, every argument including `--lang` belongs to the script. Source code, program strings and custom exception text stay intact. Runtime messages can depend on the resources supplied by .NET.
 
 <a id="checks"></a>
 
@@ -160,7 +178,7 @@ If the director is absent, `ご不在なら` gives the chair to the cat. Its rig
 ./jsharp polish examples/Kissa.jsh --keigo > Polite.jsh
 ```
 
-`check --keigo` stamps the report after a successful check. The default language is Russian. It counts written honorifics, apologies and tea breaks. A shared `さま` counts once. The script never runs and strings and comments are ignored.
+`check --keigo` stamps the report after a successful check. The default language is English. It counts written honorifics, apologies and tea breaks. A shared `さま` counts once. The script never runs and strings and comments are ignored.
 
 Plain `polish` repeats the first apology. With `--keigo` it follows this list and repeats the last phrase after line 100. Any of the five is valid on every twentieth line.
 
@@ -640,7 +658,7 @@ AsyncDemoです
 
 ## Compatibility and tooling
 
-J# 0.6 translates one UTF-8 file to C# and validates it with Roslyn from .NET SDK 10. The dialect is line-oriented. Multiline expressions, string interpolation, preprocessor directives and package imports are unsupported. The dictionary covers a subset of .NET. J# diagnostics are mainly in Russian.
+J# 0.7 translates one UTF-8 file to C# and validates it with Roslyn from .NET SDK 10. The dialect is line-oriented. Multiline expressions, string interpolation, preprocessor directives and package imports are unsupported. The dictionary covers a subset of .NET.
 
 Run only trusted scripts. `run` executes them in the compiler process with your permissions. Blocks marked `非安全` allow pointers and `固定` pins an object in memory. Use `emit` to inspect generated code without running it.
 

@@ -5,7 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>jsharp</AssemblyName>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
+    <SatelliteResourceLanguages>ru;ja</SatelliteResourceLanguages>
     <Product>J#</Product>
     <Description>A polite C# dialect with Japanese grammar.</Description>
     <RepositoryUrl>https://github.com/UGamerZ/JSharp</RepositoryUrl>

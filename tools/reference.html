@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>J# 0.6</title>
+<title>J# 0.7</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#192b3d;--red:#b73622;--line:#dfdfd8;--muted:#586775;--paper:#fbfaf6;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
@@ -50,14 +50,14 @@ td:first-child{color:var(--red);font-weight:600}td:nth-child(2){font-family:var(
  th,td{padding:8px 4px;font-size:12px}h1{margin:10px 0 16px}
 }
 </style>
-<header><div class="bar"><div class="logo">J#<small>v0.6</small></div><nav id="tabs"></nav><nav id="lang"></nav></div></header>
+<header><div class="bar"><div class="logo">J#<small>v0.7</small></div><nav id="tabs"></nav><nav id="lang"></nav></div></header>
 <main><aside></aside><select id="jump"></select><article></article></main>
 <script>
 const {guide,groups,labels,examples,counts,tabs,meanings}=__DATA__;
 const $=q=>document.querySelector(q), article=$('article');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ids=['ru','en','ja'], files=Object.keys(examples), categories=Object.keys(labels);
-let l=0, tab=0, index=[0,0,0], query='';
+let l=1, tab=0, index=[0,0,0], query='';
 const tr=(...a)=>a[l], active=(x,y)=>'aria-pressed="'+(x===y)+'"';
 function menu(){
  if(tab===0)return guide.map(g=>g.title[l]);
@@ -71,7 +71,7 @@ function code(s,caption='J#',shell=false){
 function block([type,v]){
  if(type==='example')return code(examples[v],v+'.jsh');
  if(type==='p')return '<p>'+esc(v[l]).replace(/`([^`]+)`/g,'<code>$1</code>')+'</p>';
- return type==='sh'?code(v,'Terminal',true):code(v);
+ return type==='sh'?code(v,tr('Терминал','Terminal','ターミナル'),true):code(v);
 }
 function results(){
  const selected=categories[index[1]-1], needle=query.trim().toLowerCase();
@@ -101,7 +101,7 @@ function render(reset=true){
   const hint=tr('Поиск','Search','検索')+'　·　WriteLine, 辞書, '+tr('цикл','loop','ループ');
   html+='<input type="search" aria-label="'+hint+'" placeholder="'+hint+'"><div id="number" aria-live="polite"></div><div id="results"></div>';
  }
- if(tab===2)html+=code(examples[files[n]],m[n])+code('./jsharp run examples/'+m[n],'Terminal',true);
+ if(tab===2)html+=code(examples[files[n]],m[n])+code('./jsharp run examples/'+m[n],tr('Терминал','Terminal','ターミナル'),true);
  html+='<footer>'+(n?'<button data-n="'+(n-1)+'">← '+esc(m[n-1])+'</button>':'<span></span>')+
   (n<m.length-1?'<button data-n="'+(n+1)+'">'+esc(m[n+1])+' →</button>':'<span></span>')+'</footer>';
  article.innerHTML=html;

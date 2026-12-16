@@ -34,24 +34,26 @@ intのamyとleoとmiaは2と1と0です
 
 В [Boardroom.jsh](examples/Boardroom.jsh) директор отсутствует. Оператор `ご不在なら` передаёт председательство офисному коту. Чтобы вежливо возразить, напишите `お言葉ですが(p){`, а для перерыва на чай — `お茶にします`.
 
-[Руководство](docs/guide.ru.md) · [Словарь (570 статей)](docs/dictionary.ru.md) · [21 пример](examples) · [Офлайн-справочник](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/reference.html) · [VS Code](.vscode/jsharp.code-snippets)
+[Руководство](docs/guide.ru.md) · [Словарь (570 статей)](docs/dictionary.ru.md) · [21 пример](examples) · [Офлайн-справочник](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/reference.html) · [VS Code](.vscode/jsharp.code-snippets)
 
 ## Запуск
 
-Распакуйте [архив для вашей платформы](https://github.com/UGamerZ/JSharp/releases/tag/v0.6.0) и откройте терминал в этой папке. Среда .NET уже внутри. Запускайте только доверенные скрипты, они выполняются с вашими правами.
+Распакуйте [архив для вашей платформы](https://github.com/UGamerZ/JSharp/releases/tag/v0.7.0) и откройте терминал в этой папке. Среда .NET уже внутри. Запускайте только доверенные скрипты, они выполняются с вашими правами.
+
+По умолчанию компилятор отвечает на английском. Добавьте `--lang ru` перед командой для русских сообщений J# и Roslyn. Переменная окружения `JSHARP_LANG` задаёт язык для всей сессии. Доступны `en`, `ja` и `ru`.
 
 **Windows · PowerShell**
 
 ```powershell
 .\jsharp.exe run examples\Boardroom.jsh
-.\jsharp.exe check examples\Boardroom.jsh --keigo ru
+.\jsharp.exe --lang ru check examples\Boardroom.jsh --keigo
 ```
 
 **macOS · Linux**
 
 ```sh
 ./jsharp run examples/Boardroom.jsh
-./jsharp check examples/Boardroom.jsh --keigo ru
+./jsharp --lang ru check examples/Boardroom.jsh --keigo
 ```
 
 Для запуска из исходников установите [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) и выполните команду в корне репозитория.
@@ -60,12 +62,12 @@ intのamyとleoとmiaは2と1と0です
 dotnet run --project src -- run examples/Boardroom.jsh
 ```
 
-## [J# 0.6.0](https://github.com/UGamerZ/JSharp/releases/tag/v0.6.0)
+## [J# 0.7.0](https://github.com/UGamerZ/JSharp/releases/tag/v0.7.0)
 
 | Платформа | Intel / AMD (x64) | ARM64 |
 |---|---|---|
-| Windows | [ZIP](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-win-x64.zip) | [ZIP](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-win-arm64.zip) |
-| macOS | [Intel](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-osx-x64.tar.gz) | [Apple silicon](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-osx-arm64.tar.gz) |
-| Linux · glibc | [tar.gz](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-linux-x64.tar.gz) | [tar.gz](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-linux-arm64.tar.gz) |
+| Windows | [ZIP](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/JSharp-0.7.0-win-x64.zip) | [ZIP](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/JSharp-0.7.0-win-arm64.zip) |
+| macOS | [Intel](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/JSharp-0.7.0-osx-x64.tar.gz) | [Apple silicon](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/JSharp-0.7.0-osx-arm64.tar.gz) |
+| Linux · glibc | [tar.gz](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/JSharp-0.7.0-linux-x64.tar.gz) | [tar.gz](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/JSharp-0.7.0-linux-arm64.tar.gz) |
 
-[SHA-256](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/SHA256SUMS.txt) · [О релизе](RELEASE.md) · [Компилятор](src) · [Тесты](tests/test_cli.py)
+[SHA-256](https://github.com/UGamerZ/JSharp/releases/download/v0.7.0/SHA256SUMS.txt) · [О релизе](RELEASE.md) · [Компилятор](src) · [Тесты](tests/test_cli.py)

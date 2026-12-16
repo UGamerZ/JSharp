@@ -28,7 +28,7 @@ sealed partial class Translator
             var part = t[left..right];
             var positions = TopLevel(part, Comparison);
             var separators = TopLevel(part, Particle);
-            if (separators.Count == 0) throw Error("Проверьте скобки около も или か");
+            if (separators.Count == 0) throw Error(Messages.ParticleParens);
             if (positions.Count == 0 && left > 0 && right < t.Count && t[left - 1] == "(" && t[right] == ")"
                 && (left > 1 && Comparison(t[left - 2]) ||
                     right + 1 < t.Count && Comparison(t[right + 1]) &&
@@ -74,14 +74,14 @@ sealed partial class Translator
     {
         string particle = t[separators[0]];
         if (separators.Any(i => t[i] != particle))
-            throw Error("В одной группе смешаны も и か. Разделите условия скобками");
+            throw Error(Messages.MixedParticles);
         string join = particle == "も" ? "&&" : "||";
         int op = comparisons.Count == 1 ? comparisons[0] : -1;
         bool manyLeft = op >= 0 && separators[0] < op;
         if (manyLeft && separators[^1] > op)
-            throw Error("Поставьте перечисление только с одной стороны сравнения");
+            throw Error(Messages.BothSides);
         if (op >= 0 && t[op] == "is" && !manyLeft)
-            throw Error("Для альтернативных образцов после 型判定 используйте または型");
+            throw Error(Messages.PatternAlternatives);
 
         var list = op < 0 ? t : manyLeft ? t[..op] : t[(op + 1)..];
         if (list.Count > 0 && list[^1] == particle && separators.Count > 1) list = list[..^1];
@@ -89,18 +89,18 @@ sealed partial class Translator
         int start = 0;
         foreach (int i in TopLevel(list, Particle).Append(list.Count))
         {
-            if (i == start) throw Error($"Пропущено значение рядом с {particle}");
+            if (i == start) throw Error(Messages.MissingValue(particle));
             values.Add(list[start..i]);
             start = i + 1;
         }
         if (values.Count < 2 || comparisons.Count > 1 && values.Any(v => !v.Exists(Comparison)))
-            throw Error("Для も и か укажите одно общее сравнение или отдельные условия в скобках");
+            throw Error(Messages.SharedComparison);
 
         List<string> result = ["("];
         var common = op < 0 ? [] : manyLeft ? t[(op + 1)..] : t[..op];
         if (op >= 0 && common.Count == 0)
         {
-            if (manyLeft) throw Error("Пропущено значение после сравнения");
+            if (manyLeft) throw Error(Messages.ComparisonValue);
             common = ["それ", "さん"];
         }
 

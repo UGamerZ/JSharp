@@ -6,12 +6,22 @@ if [ -x "$base/.dotnet/dotnet" ]; then
     export DOTNET_CLI_HOME="$base/.dotnet/home"
     export PATH="$DOTNET_ROOT:$PATH"
 fi
+lang=${JSHARP_LANG:-en}
+case "${1:-}" in
+    --lang) lang=${2:-en} ;;
+    --lang=*) lang=${1#--lang=} ;;
+esac
+case "$lang" in
+    ru|RU) missing='Для J# нужен .NET SDK 10.'; lang=ru ;;
+    ja|JA) missing='J# には .NET SDK 10 が必要です。'; lang=ja ;;
+    *) missing='J# requires .NET SDK 10.'; lang=en ;;
+esac
 if ! command -v dotnet >/dev/null; then
-    echo 'J# requires .NET SDK 10. Для J# нужен .NET SDK 10. J# には .NET SDK 10 が必要です。 https://dotnet.microsoft.com/download/dotnet/10.0' >&2
+    echo "$missing https://dotnet.microsoft.com/download/dotnet/10.0" >&2
     exit 1
 fi
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
-if ! log=$(HOME="${DOTNET_CLI_HOME:-$HOME}" dotnet build "$base/src/JSharp.csproj" -c Release -v:q --nologo 2>&1); then
+if ! log=$(DOTNET_CLI_UI_LANGUAGE="$lang" HOME="${DOTNET_CLI_HOME:-$HOME}" dotnet build "$base/src/JSharp.csproj" -c Release -v:q --nologo 2>&1); then
     echo "$log" >&2
     exit 1
 fi

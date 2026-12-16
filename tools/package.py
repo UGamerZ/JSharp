@@ -46,11 +46,16 @@ def package(rid, packages):
         folder = Path(temp) / stem
         subprocess.run(["dotnet", "publish", PROJECT, "-c", "Release", "-r", rid,
                         "--self-contained", "true", "-o", folder, "-p:DebugType=None",
-                        "-p:SatelliteResourceLanguages=ru", "-p:PublishReadyToRun=false",
+                        "-p:PublishReadyToRun=false",
                         "-p:PublishTrimmed=false"], check=True, cwd=ROOT)
         exe = folder / ("jsharp.exe" if windows else "jsharp")
         if not exe.is_file():
             raise FileNotFoundError(exe)
+        for lang in ("ja", "ru"):
+            for assembly in ("Microsoft.CodeAnalysis", "Microsoft.CodeAnalysis.CSharp"):
+                resource = folder / lang / (assembly + ".resources.dll")
+                if not resource.is_file():
+                    raise FileNotFoundError(resource)
         notices(folder, packages, rid)
         shutil.copyfile(ROOT / "tools/START.md.in", folder / "START.md")
         shutil.copyfile(ROOT / "docs/reference.html", folder / "reference.html")

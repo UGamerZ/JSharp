@@ -43,11 +43,11 @@ sealed partial class Translator
             if (parameters && token == "<") generic++;
             if (parameters && token is ">" or ">>") generic = Math.Max(0, generic - token.Length);
             if (token != "と" && !(parameters && token == "," && generic == 0)) continue;
-            if (i == start) throw Error("В перечислении пропущен элемент перед " + token);
+            if (i == start) throw Error(Messages.MissingItem(token));
             groups.Add(tokens[start..i]);
             start = i + 1;
         }
-        if (start == tokens.Count) throw Error("В конце перечисления пропущен элемент");
+        if (start == tokens.Count) throw Error(Messages.MissingLastItem);
         groups.Add(tokens[start..]);
         return groups;
     }
@@ -102,7 +102,7 @@ sealed partial class Translator
             {
                 int split = left.IndexOf("の");
                 if (end != "です" || split < 0 || items.Skip(1).Any(v => v is not [_, "は", _, ..]))
-                    throw Error("Для отдельных значений пишите intのxは1とyは2です");
+                    throw Error(Messages.IndividualValues);
                 var prefix = left[..(split + 1)];
                 string first = $"{Expr(left)} = {Expr(items[0])};";
                 return first + " " + string.Join(" ", items.Skip(1).Select(v => Expr([..prefix, ..v]) + ";"));
@@ -118,7 +118,7 @@ sealed partial class Translator
             if (op < 0)
                 return string.Join(" ", names.Select(n => $"{Expr(n)};/*{end}*/"));
         }
-        if (end != "です") throw Error("Завершите групповое присваивание на です");
+        if (end != "です") throw Error(Messages.GroupEnding);
 
         int separator = names[0].IndexOf("の");
         bool declaration = separator >= 0;
@@ -127,24 +127,24 @@ sealed partial class Translator
             var prefix = names[0][..(separator + 1)];
             for (int i = 1; i < names.Count; i++)
             {
-                if (names[i].Count != 1) throw Error("После と укажите имя без типа и さん");
+                if (names[i].Count != 1) throw Error(Messages.NameAfterTo);
                 names[i].InsertRange(0, prefix);
             }
         }
         string[] targets = names.Select(n => Expr(n)).ToArray();
-        if (op < 0 && !declaration) throw Error("После перечисления переменных ожидается は");
+        if (op < 0 && !declaration) throw Error(Messages.AssignmentParticle);
         string operation = op < 0 ? "" : tokens[op];
         if (declaration && operation is not ("" or "は"))
-            throw Error("Для объявления группы используйте は");
+            throw Error(Messages.GroupDeclaration);
         if (operation is "" or "++" or "--")
         {
-            if (op >= 0 && op != tokens.Count - 1) throw Error("Лишнее выражение после " + operation);
+            if (op >= 0 && op != tokens.Count - 1) throw Error(Messages.ExtraOperand(operation));
             return string.Join(" ", targets.Select(target => $"{target}{operation};"));
         }
 
         var values = SplitGroup(tokens[(op + 1)..]).Select(v => Expr(v)).ToArray();
         if (values.Length != 1 && values.Length != targets.Length)
-            throw Error($"Имен в группе — {targets.Length}, значений — {values.Length}. Дайте одно общее значение или по одному для каждого имени");
+            throw Error(Messages.GroupSize(targets.Length, values.Length));
         if (!declaration && operation == "は" && values.Length > 1)
         {
             // C# tuple assignment reads every source before writing any target.
@@ -164,18 +164,18 @@ sealed partial class Translator
     string ParallelLoop(List<string> tokens, int marker, ref Topic topic)
     {
         var args = tokens[(marker + 1)..];
-        if (args is not ["(", _, .., ")"]) throw Error("Укажите имена в скобках после " + tokens[marker]);
+        if (args is not ["(", _, .., ")"]) throw Error(Messages.LoopNames(tokens[marker]));
         var vars = SplitGroup(args[1..^1], parameters: true)
-            .Select(p => p.Count == 1 ? Name(p[0]) : throw Error("В цикле нужны имена без さん")).ToArray();
+            .Select(p => p.Count == 1 ? Name(p[0]) : throw Error(Messages.LoopHonorific)).ToArray();
         if (tokens[marker] == "を番号付きで")
         {
-            if (vars.Length != 2) throw Error("Нужны индекс и элемент — を番号付きで(iとitem)");
+            if (vars.Length != 2) throw Error(Messages.IndexAndItem);
             topic = new(vars[1]);
             return $"foreach (var ({vars[0]}, {vars[1]}) in Enumerable.Index({Sequence(tokens[..marker])}))";
         }
         var sources = SplitGroup(tokens[..marker]);
-        if (sources.Count < 2) throw Error("Для совместного цикла нужны минимум две коллекции через と");
-        if (sources.Count != vars.Length) throw Error("Для каждой коллекции в を一緒に нужно одно имя");
+        if (sources.Count < 2) throw Error(Messages.ZipSources);
+        if (sources.Count != vars.Length) throw Error(Messages.ZipNames);
         string items = Expr(sources[0]), pattern = vars[0];
         for (int i = 1; i < sources.Count; i++)
         {

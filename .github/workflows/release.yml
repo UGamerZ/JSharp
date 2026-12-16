@@ -101,6 +101,19 @@ jobs:
             "$exe" run examples/Boardroom.jsh | grep -F "Minutes approved by paw print."
             "$exe" check examples/Boardroom.jsh --keigo en | grep -F "Tea breaks 1"
           fi
+          if [[ "$TAG" != "v0.5.0" && "$TAG" != "v0.6.0" ]]; then
+            "$exe" check examples/Hello.jsh | grep -F 'check passed'
+            printf '%s\n' '今日は' 'Sampleです' 'intのamountは"tea"です' 'ありがとうございました' > TypeError.jsh
+            verify_diagnostic() {
+              local status=0
+              "$exe" --lang "$1" check TypeError.jsh 2> error.txt || status=$?
+              test "$status" = 1
+              grep -F '(3) CS0029' error.txt | grep -F "$2"
+            }
+            verify_diagnostic en 'Cannot implicitly convert'
+            verify_diagnostic ru 'неявно'
+            verify_diagnostic ja '暗黙的に変換'
+          fi
 
   attach:
     needs: smoke

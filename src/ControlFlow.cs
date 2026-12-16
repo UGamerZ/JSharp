@@ -10,13 +10,13 @@ sealed partial class Translator
     string? ControlStatement(List<string> t, string end)
     {
         if (t is ["本日はここまで"])
-            return end == "です" ? "break;" : throw Error("Заседание закрывают словами 本日はここまでです");
+            return end == "です" ? "break;" : throw Error(Messages.Adjourn);
         if (t is ["お茶にし"])
             return end == "ます" ? "await global::System.Threading.Tasks.Task.Yield();"
-                : throw Error("Чай сам себя не заварит. Напишите お茶にします");
+                : throw Error(Messages.TeaBreak);
         if (t is ["それ以外"] or [_, .., "の場合"] or [_, "の場所"])
         {
-            if (end != "です") throw Error("У метки должно быть окончание です");
+            if (end != "です") throw Error(Messages.LabelEnding);
             if (t[^1] == "の場所") return $"{Name(t[0])}:";
             if (t[^1] == "それ以外") return "default:";
             return $"case {Expr(t[..^1])}:";
@@ -24,7 +24,7 @@ sealed partial class Translator
         if (t[^1] is "を返し" or "返し" or "お先に失礼し" or "を投げ" or "次へ進み" or "次の方、お願いし" or "抜け"
             or "を順に返し" or "列挙終了し" or "再送出し" or "へ移り" or "の場合へ移り" or "それ以外へ移り" or "を省略し")
         {
-            if (end != "ます") throw Error("Здесь нужно окончание ます");
+            if (end != "ます") throw Error(Messages.MasuEnding);
             return t switch
             {
                 ["次へ進み" or "次の方、お願いし"] => "continue;",
@@ -39,18 +39,18 @@ sealed partial class Translator
                 [_, .., "の場合へ移り"] => $"goto case {Expr(t[..^1])};",
                 ["それ以外へ移り"] => "goto default;",
                 ["処理", "を省略し"] => ";",
-                _ => throw Error("Проверьте форму команды")
+                _ => throw Error(Messages.CommandForm)
             };
         }
         if (t is ["使用", ..] or ["await", "使用", ..])
         {
-            if (end != "です") throw Error("Объявление ресурса требует です");
+            if (end != "です") throw Error(Messages.ResourceEnding);
             return t[0] == "await" ? $"await using {Expr(t[2..])};" : $"using {Expr(t[1..])};";
         }
         if (t.Contains("「") && t[^1] == "」" && t.Any(s => s is "get" or "set" or "init" or "add" or "remove")
             && !t.Contains("は"))
         {
-            if (end != "です") throw Error("Объявление свойства требует です");
+            if (end != "です") throw Error(Messages.PropertyEnding);
             return Expr(t);
         }
         return null;
@@ -74,7 +74,7 @@ sealed partial class Translator
         if (t[0] == "繰り返し")
         {
             if (t is not [_, "(", .., ")"] || t.Count(s => s == "、") != 2)
-                throw Error("Ожидается 繰り返し(начало、условие、шаг){");
+                throw Error(Messages.ForSyntax);
             var sections = t[2..^1];
             string Clause(List<string> clause) => clause.Count == 0 ? "" : Expr(clause);
             int i = sections.IndexOf("、"), j = sections.LastIndexOf("、");
@@ -83,7 +83,7 @@ sealed partial class Translator
         if (t is ["各" or "非同期各", "(", .., ")"])
         {
             int sep = t.IndexOf("in");
-            if (sep < 4 || sep >= t.Count - 2) throw Error("Ожидается 各(varのitem 対象内 xsさん){");
+            if (sep < 4 || sep >= t.Count - 2) throw Error(Messages.ForeachSyntax);
             topic = new(Name(t[sep - 1]));
             return (t[0] == "各" ? "" : "await ") + "foreach " + Expr(t[1..]);
         }

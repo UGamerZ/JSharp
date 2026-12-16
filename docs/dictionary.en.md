@@ -1,4 +1,4 @@
-# J# 0.6 · Dictionary (570)
+# J# 0.7 · Dictionary (570)
 
 [Русский](dictionary.ru.md) · [English](dictionary.en.md) · [日本語](dictionary.ja.md)
 

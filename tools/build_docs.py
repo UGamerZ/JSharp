@@ -86,7 +86,7 @@ def write(path, sections):
 
 
 for i, lang in enumerate(locales):
-    title = f"J# 0.6 · {guide[0]['title'][i]}"
+    title = f"J# 0.7 · {guide[0]['title'][i]}"
     manual = [f"# {title}", f"[J#](../{readmes[i]}) · " + links(guides),
               f"[{offline[i]}](reference.html) · [{dictionaries[i]} ({total})]({books[i]}) · [{samples[i]}](#examples)",
               "\n".join(f"- [{g['title'][i]}](#{g['id']})" for g in guide)]
@@ -108,7 +108,7 @@ for i, lang in enumerate(locales):
     manual += [f'<a id="examples"></a>\n\n## {samples[i]}',
                " · ".join(f"[{key}](../examples/{key}.jsh)" for key in examples)]
     write(docs/guides[i], manual)
-    book = [f"# J# 0.6 · {dictionaries[i]} ({total})", links(books),
+    book = [f"# J# 0.7 · {dictionaries[i]} ({total})", links(books),
             f"[J#](../{readmes[i]}) · [{titles[i]}]({guides[i]}) · [{offline[i]}](reference.html)",
             "\n".join(f"- [{label[i]} ({counts[key]})](#{key})" for key, label in labels.items())]
     for key, label in labels.items():
@@ -123,4 +123,4 @@ data = dict(guide=guide, groups=groups, labels=labels, examples=examples, counts
 template = (root/"tools/reference.html").read_text(encoding="utf8")
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 (docs/"reference.html").write_text(template.replace("__DATA__", blob), encoding="utf8")
-print(f"J# 0.6 · {len(guide)} chapters · {total} entries · {len(examples)} examples · {', '.join(locales)}")
+print(f"J# 0.7 · {len(guide)} chapters · {total} entries · {len(examples)} examples · {', '.join(locales)}")

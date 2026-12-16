@@ -19,6 +19,10 @@ def script(body):
 class Compiler(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        # Make default-language checks independent of the developer's shell.
+        old_language = os.environ.pop("JSHARP_LANG", None)
+        if old_language is not None:
+            cls.addClassCleanup(os.environ.__setitem__, "JSHARP_LANG", old_language)
         if os.environ.get("JSHARP_BIN"):
             cls.command = [str(Path(os.environ["JSHARP_BIN"]).resolve())]
             return
@@ -30,8 +34,61 @@ class Compiler(unittest.TestCase):
                        cwd=ROOT, env=env, check=True)
         cls.command = [cls.dotnet, DLL]
 
+    def invoke(self, *args, lang=None, status=0):
+        env = os.environ.copy()
+        if lang:
+            env["JSHARP_LANG"] = lang
+        result = subprocess.run([*self.command, *args], cwd=ROOT, env=env, capture_output=True,
+                                encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, status, result.stderr or result.stdout)
+        return result.stderr if status else result.stdout
+
+    def test_english_default_and_precedence(self):
+        self.assertIn("Compile and run", self.invoke("--help"))
+        self.assertIn("Hello — check passed", self.invoke("check", "examples/Hello.jsh"))
+        self.assertIn("Honorifics", self.invoke("check", "examples/Hello.jsh", "--keigo"))
+        self.assertIn("検査に合格", self.invoke("check", "examples/Hello.jsh", lang="ja"))
+        self.assertIn("проверка пройдена", self.invoke("--lang", "ru", "check", "examples/Hello.jsh", lang="ja"))
+        self.assertIn("Tea breaks", self.invoke("--lang=ja", "check", "examples/Boardroom.jsh",
+                                               "--keigo", "en", lang="ru"))
+        self.assertIn("команд", self.invoke("unknown", lang="ru", status=2))
+        self.assertIn("言語コード", self.invoke("--lang", "zz", lang="ja", status=2))
+        self.assertIn("language code", self.invoke("--lang", status=2))
+        self.assertIn("改行", self.invoke("--lang", "ja", "words", "WriteLine"))
+        self.assertIn("WriteLine", self.invoke("words", "--en", "WriteLine", lang="ja"))
+
+    def test_three_language_diagnostics(self):
+        for language, grammar, roslyn, apology, expected in [
+            ("en", "Please say", "Cannot implicitly convert", "clock", "File not found"),
+            ("ru", "Обратитесь вежливо", "неявно", "на часы", "Файл не найден"),
+            ("ja", "お呼びください", "暗黙的に変換", "時計", "見つかりません"),
+        ]:
+            with self.subTest(language=language):
+                def check(src):
+                    return self.cli(src, "check", "--lang", language, fail=True)
+                error = check(script("intのcostは1です\nコンソールで出力(cost)ます"))
+                self.assertIn("(4) J#", error)
+                self.assertIn("costさん", error)
+                self.assertIn(grammar, error)
+                error = check(script('intのcostは"expensive"です'))
+                self.assertIn("(3) CS0029", error)
+                self.assertIn(roslyn, error)
+                self.assertIn(apology, check(script("//\n" * 20)))
+                self.assertIn(expected, self.invoke("--lang", language, "check", "missing.jsh", status=1))
+
+    def test_localized_scripts_and_arguments(self):
+        code = script('コンソールで出力(stringで結合(",", argsさん))ます')
+        self.assertEqual(self.cli(code, "run", "--lang", "ja", "--lang=ru"), "--lang,ja,--lang=ru")
+        emitted = {self.cli(code, "emit", "--lang", lang) for lang in ("en", "ru", "ja")}
+        self.assertEqual(len(emitted), 1)
+        with tempfile.TemporaryDirectory(dir=ROOT/"tests") as folder:
+            file = Path(folder)/"bad.jsh"
+            file.write_bytes(b"\xff\x80")
+            for lang, message in [("ru", "кодировке"), ("en", "Expected"), ("ja", "必要")]:
+                self.assertIn(message, self.invoke("--lang", lang, "check", file, status=1))
+
     def test_version(self):
-        self.assertEqual(subprocess.check_output([*self.command, "--version"], encoding="utf8").strip(), "J# 0.6.0")
+        self.assertEqual(subprocess.check_output([*self.command, "--version"], encoding="utf8").strip(), "J# 0.7.0")
 
     def cli(self, source, command="run", *args, fail=False):
         with tempfile.TemporaryDirectory(dir=ROOT / "tests") as folder:
@@ -135,7 +192,7 @@ int[]のvaluesは[aとbとcさん]です
             ("argsとargsとargsさんを一緒に(xとy){\n}", 3, "коллекции"),
         ]:
             with self.subTest(body=body):
-                error = self.cli(script(body), "check", fail=True)
+                error = self.cli(script(body), "check", "--lang", "ru", fail=True)
                 self.assertIn(f"({line})", error)
                 self.assertIn(expected, error)
 
@@ -259,7 +316,7 @@ varのpは新しいPair()「Xは8」です
         self.assertEqual(self.cli(formal, "polish", "--keigo"), formal)
         self.assertEqual(self.cli(formal, "polish"), self.cli(raw, "polish"))
         self.assertEqual(self.cli(formal), "OK")
-        self.assertIn("Отдел извинений", self.cli(formal, "check", "--keigo"))
+        self.assertIn("Отдел извинений", self.cli(formal, "check", "--keigo", "ru"))
         for index, phrase in enumerate(phrases, 1):
             broken = formal.replace(phrase, "// " + phrase, 1)
             error = self.cli(broken, "check", fail=True)
@@ -323,7 +380,7 @@ intのaとbは1と0でございます
                            ("コンソールで出力(xさまさま)ます", "уже поклонилась"),
                            ("コンソールで出力(x)ます", "xさん"), ("お茶にしです", "お茶にします"),
                            ("本日はここまでます", "本日はここまでです")]:
-            error = self.cli(script("intのxは1です\n" + line), "check", fail=True)
+            error = self.cli(script("intのxは1です\n" + line), "check", "--lang", "ru", fail=True)
             self.assertIn("(4)", error)
             self.assertIn(hint, error)
         self.assertEqual(self.cli("今日は\nBowと申します\nありがとうございました"), "")
@@ -377,7 +434,7 @@ intのaとbは1と0でございます
             ("整数のxは1です\nxさん++です\nxさんは2です\nxさん++ます", 6, "です")
         ]:
             with self.subTest(body=body):
-                error = self.cli(script(body), "check", fail=True)
+                error = self.cli(script(body), "check", "--lang", "ru", fail=True)
                 self.assertIn(f"({line})", error)
                 self.assertIn(expected, error)
 
@@ -541,7 +598,7 @@ namesさんを一つずつ{
             ("argsさんの各xについて{\nコンソールで出力(x)ます\n}", 4, "xさん"),
         ]:
             with self.subTest(body=body):
-                error = self.cli(script(body), "check", fail=True)
+                error = self.cli(script(body), "check", "--lang", "ru", fail=True)
                 self.assertIn(f"({line})", error)
                 self.assertIn(expected, error)
 

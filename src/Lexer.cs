@@ -48,11 +48,11 @@ static class Lexer
             if (!match.Success)
                 throw new LanguageError(number, line[i] switch
                 {
-                    '.' => "Обращайтесь к членам через で, например コンソールで一行出力",
-                    '=' => "Для присваивания используйте は, для сравнения — ==",
-                    ';' => "Вместо ; поставьте です или ます",
-                    '"' or '\'' => "Незакрытая строка или символ",
-                    _ => $"Неожиданный знак «{line[i]}» в столбце {i + 1}"
+                    '.' => Messages.MemberAccess,
+                    '=' => Messages.Assignment,
+                    ';' => Messages.Semicolon,
+                    '"' or '\'' => Messages.UnclosedLiteral,
+                    _ => Messages.UnexpectedCharacter(line[i], i + 1)
                 });
             string value = match.Value;
             if (value.StartsWith("//")) break;
@@ -61,11 +61,11 @@ static class Lexer
             // "file" is contextual. A variable named file is still legal.
             if (value == "file") fileIndex = tokens.Count;
             else if (Vocabulary.Access.TryGetValue(value, out string? modifier))
-                throw new LanguageError(number, $"Модификатор доступа «{value}» пишется «{modifier}»");
+                throw new LanguageError(number, Messages.AccessModifier(value, modifier));
             if (value.StartsWith("__js", StringComparison.Ordinal) || Replaced.Contains(value))
-                throw new LanguageError(number, $"«{value}» недоступно в J#. Проверьте таблицу синтаксиса");
+                throw new LanguageError(number, Messages.ReservedName(value));
             if (value is "さん" or "さま" && tokens.LastOrDefault() == "さん")
-                throw new LanguageError(number, "Достаточно одного さん или さま. Переменная уже поклонилась.");
+                throw new LanguageError(number, Messages.DoubleHonorific);
             tokens.Add(value switch
             {
                 "?で" => "?.",
@@ -79,7 +79,7 @@ static class Lexer
         }
         if (fileIndex >= 0 && tokens.Skip(fileIndex + 1).Any(t =>
                 t is "class" or "struct" or "interface" or "record" or "enum" or "delegate"))
-            throw new LanguageError(number, $"Модификатор доступа «file» пишется «{Vocabulary.Access["file"]}»");
+            throw new LanguageError(number, Messages.AccessModifier("file", Vocabulary.Access["file"]));
         return tokens;
     }
 }

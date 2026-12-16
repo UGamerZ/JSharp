@@ -25,13 +25,13 @@ sealed partial class Translator
             var tokens = ShareHonorifics(Lexer.Scan(source, line));
             if (tokens.Count == 0) continue;
 
-            if (tokens[0] == "}" && !scopes.TryPop(out _)) throw Error("Лишняя закрывающая скобка");
+            if (tokens[0] == "}" && !scopes.TryPop(out _)) throw Error(Messages.ExtraBrace);
             if (scopes.Count == 0 && TypeHeader(tokens)) inType = true;
             string code = Statement(tokens);
             (inType ? types : body).Add((line, code));
             if (scopes.Count == 0) inType = false;
         }
-        if (scopes.Count != 0) throw Error("Перед благодарностью закройте блок знаком }");
+        if (scopes.Count != 0) throw Error(Messages.UnclosedBlock);
 
         var cs = new StringBuilder("""
             using System;
@@ -74,7 +74,7 @@ sealed partial class Translator
             string prefix = t.Count > 0 && t[0] == "}" ? "} " : "";
             if (prefix.Length > 0) t.RemoveAt(0);
             if (t.Count == 0 || t.Contains("}") || t.Contains("{"))
-                throw Error("Проверьте заголовок блока");
+                throw Error(Messages.BlockHeader);
             if (t[^1] == "について" && !t.Contains("の各"))
             {
                 // Evaluate once, in the outer context, even if the target is a call.
@@ -88,16 +88,16 @@ sealed partial class Translator
             scopes.Push(topic);
             return prefix + header + " {";
         }
-        if (t.Contains("{") || t.Contains("}")) throw Error("Скобки блока требуют отдельной строки");
+        if (t.Contains("{") || t.Contains("}")) throw Error(Messages.BracePosition);
         string end = t[^1];
         if (end is not ("です" or "ます"))
-            throw Error("Не обрывайте фразу на полуслове. Завершите строку на です или вызов на ます");
+            throw Error(Messages.StatementEnding);
         t.RemoveAt(t.Count - 1);
-        if (t.Count == 0) throw Error("Перед окончанием нужна инструкция");
+        if (t.Count == 0) throw Error(Messages.EmptyStatement);
         if (ControlStatement(t, end) is { } control) return control;
         if (t[0] == "帰りに")
         {
-            if (end != "ます" || t[^1] != ")") throw Error("После 帰りに нужен вызов с окончанием ます");
+            if (end != "ます" || t[^1] != ")") throw Error(Messages.DeferredCall);
             deferred = true;
             return $"using var __jsExit{line} = new __jsExit(() => {Expr(t[1..])});";
         }
@@ -117,7 +117,7 @@ sealed partial class Translator
         if (t is [.., "に変換できたら", "(", _, ")"])
         {
             if (t.Count < 7 || t[^6] != "を")
-                throw Error("Укажите тип и имя результата — textさんをintに変換できたら(value){");
+                throw Error(Messages.ParseSyntax);
             topic = new(Name(t[^2]));
             return $"if ({Vocabulary.MarkOriginal(t[^5])}.TryParse({Expr(t[..^6])}, out var {topic.Name}))";
         }
@@ -129,7 +129,7 @@ sealed partial class Translator
             int key = source.IndexOf("に");
             if (key < 0) return $"if (({Expr(source)}) is {{ }} {name})";
             if (source[(key + 1)..] is not ["(", _, .., ")"])
-                throw Error("Ключ словаря пишется в скобках — pricesさんに(keyさん)があれば(price){");
+                throw Error(Messages.LookupSyntax);
             return $"if (({Expr(source[..key])}).TryGetValue({Expr(source[(key + 2)..^1])}, out var {name}))";
         }
         int loop = t.FindIndex(s => s is "を一緒に" or "を番号付きで");
@@ -139,7 +139,7 @@ sealed partial class Translator
             bool alt = t[0] == "でなければ";
             var condition = t[(alt ? 1 : 0)..^1];
             if (condition is not ["(", .., ")"] || (alt && t[^1] == "の間"))
-                throw Error("Условие должно стоять в скобках");
+                throw Error(Messages.ConditionParens);
             return (alt ? "else if " : t[^1] == "の間" ? "while " : "if ") + Expr(condition);
         }
         if (t[^1] == "回")
@@ -148,7 +148,7 @@ sealed partial class Translator
         {
             int sep = t.IndexOf("から");
             if (t.Count < 6 || t[1] != "は" || sep < 3)
-                throw Error("Диапазон записывается iは1から10まで{");
+                throw Error(Messages.RangeSyntax);
             range = true;
             topic = new(Name(t[0]));
             return $"foreach (var {topic.Name} in __jsRange.Inclusive({Expr(t[2..sep])}, {Expr(t[(sep + 1)..^1])}))";
@@ -160,15 +160,15 @@ sealed partial class Translator
         }
         if (TypeHeader(t) || t.Contains("の初期化") || t.Contains("の") && t.Contains(")"))
             return Expr(ExpandParameters(t));
-        throw Error("Неизвестный заголовок блока. Для условия используйте (…)だったら{");
+        throw Error(Messages.UnknownHeader);
     }
 
     string Name(string token) => Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier(token)
-        ? token : throw Error($"Ожидается имя переменной вместо «{token}»");
+        ? token : throw Error(Messages.VariableName(token));
 
     string Subject(Topic topic) => topic.Name ?? throw Error(topic.IsMultiple
-        ? "В совместном цикле несколько возможных адресатов. Укажите имя с さん или задайте тему через について"
-        : "Не задана тема. Укажите имя с さん или откройте блок itemさんについて{");
+        ? Messages.MultipleTopics
+        : Messages.MissingTopic);
 
     // Only fill a syntactically missing operand. Never replace an explicit receiver.
     static bool OperandExpected(string previous) => previous is
@@ -187,7 +187,7 @@ sealed partial class Translator
     // Japanese declarations and honorifics from plain C# identifiers.
     string Expr(List<string> tokens, Topic? scope = null)
     {
-        if (tokens.Count == 0) throw Error("Пропущено выражение");
+        if (tokens.Count == 0) throw Error(Messages.MissingExpression);
         tokens = ExpandTests(tokens);
         Topic topic = scope ?? Current;
         List<string> parts = [];
@@ -205,21 +205,21 @@ sealed partial class Translator
                     parts.Add(Subject(topic));
                     break;
                 case "の":
-                    if (i == 0 || tokens[i - 1] == "の") throw Error("Перед の нужен тип");
+                    if (i == 0 || tokens[i - 1] == "の") throw Error(Messages.TypeBeforeNo);
                     if (tokens[i - 1] != "new" && !(tokens[i - 1] == "var" && tokens.ElementAtOrDefault(i + 1) == "("))
                         parts.Add("/*の*/");
                     break;
                 case "さん":
-                    if (i == 0 || tokens[i - 1] == "さん") throw Error("Перед さん нужно имя");
+                    if (i == 0 || tokens[i - 1] == "さん") throw Error(Messages.NameBeforeSan);
                     parts.Add("/*さん*/");
                     break;
                 case "を呼ぶ":
-                    if (tokens.ElementAtOrDefault(i + 1) != "(") throw Error("Ожидается имяを呼ぶ(аргументы)");
+                    if (tokens.ElementAtOrDefault(i + 1) != "(") throw Error(Messages.CallSyntax);
                     break;
                 case "の第":
-                    if (tokens.ElementAtOrDefault(i + 1) != "(") throw Error("Ожидается xsさんの第(iさん)番");
+                    if (tokens.ElementAtOrDefault(i + 1) != "(") throw Error(Messages.IndexSyntax);
                     int indexEnd = ClosingParen(tokens, i + 1);
-                    if (tokens.ElementAtOrDefault(indexEnd + 1) != "番") throw Error("После индекса требуется 番");
+                    if (tokens.ElementAtOrDefault(indexEnd + 1) != "番") throw Error(Messages.IndexEnd);
                     parts.Add($"[{Expr(tokens[(i+2)..indexEnd], topic)}]");
                     i = indexEnd + 1;
                     break;
@@ -227,7 +227,7 @@ sealed partial class Translator
                     int castEnd = ClosingParen(tokens, i + 1);
                     var cast = tokens[(i+2)..castEnd];
                     int comma = TopLevel(cast, token => token == ",").LastOrDefault(-1);
-                    if (comma < 0) throw Error("Ожидается 型指定(тип, значение)");
+                    if (comma < 0) throw Error(Messages.CastSyntax);
                     parts.Add($"(({Expr(cast[..comma], topic)})({Expr(cast[(comma+1)..], topic)}))");
                     i = castEnd;
                     break;
@@ -242,15 +242,15 @@ sealed partial class Translator
                 case "の初期化": parts.Add("/*初期化*/"); break;
                 case "class" or "struct" or "interface" or "enum" or "record":
                     if (i + 1 == tokens.Count || tokens[i + 1] != "の" && tokens[i + 1] is not ("struct" or "class") && !tokens.Contains("where"))
-                        throw Error($"После {s} нужна частица の");
+                        throw Error(Messages.TypeParticle(s));
                     parts.Add(s);
                     break;
                 case "のうち":
                     if (++i == tokens.Count || tokens[i] != "(")
-                        throw Error("Ожидается のうち(условие)だけ");
+                        throw Error(Messages.FilterSyntax);
                     int close = ClosingParen(tokens, i);
                     if (close + 1 >= tokens.Count || tokens[close + 1] != "だけ")
-                        throw Error("После условия отбора нужно だけ");
+                        throw Error(Messages.FilterEnd);
                     parts.Add($".Where(それ => {Selector(tokens[(i + 1)..close])})");
                     i = close + 1;
                     break;
@@ -272,12 +272,12 @@ sealed partial class Translator
                         parts.Add($".{order}().Take({Expr(tokens[start..(i + 1)], topic)})");
                     }
                     else throw Error(s == "を"
-                        ? "Ожидается を(выражение)にして, を(ключ)ごとに или を2つずつ"
-                        : $"Укажите число элементов — {s}3件 или {s}(nさん)件");
+                        ? Messages.ProjectionSyntax
+                        : Messages.ItemCount(s));
                     i++;
                     break;
                 case "です" or "ます" or "だけ" or "つずつ" or "にして" or "ごとに":
-                    throw Error($"Лишнее «{s}» внутри выражения");
+                    throw Error(Messages.UnexpectedToken(s));
                 default: parts.Add(Vocabulary.MarkOriginal(s)); break;
             }
         }
@@ -292,7 +292,7 @@ sealed partial class Translator
             if (tokens[i] == "(") nesting++;
             if (tokens[i] == ")" && --nesting == 0) return i;
         }
-        throw Error("Не хватает закрывающей скобки )");
+        throw Error(Messages.MissingParen);
     }
 
     const string RangeHelper = """

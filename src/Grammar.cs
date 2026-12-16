@@ -15,8 +15,8 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
     static void Declaration(SyntaxToken name)
     {
         if (!Has(name.GetPreviousToken(), "の"))
-            throw Error(name, $"Перед именем «{name}» пропущено の");
-        if (Has(name, "さん")) throw Error(name, "При знакомстве さん не требуется");
+            throw Error(name, Messages.MissingNo(name.Text));
+        if (Has(name, "さん")) throw Error(name, Messages.DeclarationHonorific);
     }
 
     public override void VisitToken(SyntaxToken token)
@@ -24,16 +24,16 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
         if (Has(token, "英") && token.Parent is SimpleNameSyntax name)
             Vocabulary.CheckOriginal(name, model);
         if (Has(token, "さん") && token.Parent is not IdentifierNameSyntax)
-            throw Error(token, "Ставьте さん только после имени переменной");
+            throw Error(token, Messages.HonorificPosition);
         if (Has(token, "の") && token.GetNextToken().Parent is not
             (VariableDeclaratorSyntax or ClassDeclarationSyntax or MethodDeclarationSyntax
                 or LocalFunctionStatementSyntax or ParameterSyntax or CatchDeclarationSyntax
                 or BaseTypeDeclarationSyntax or DelegateDeclarationSyntax or PropertyDeclarationSyntax
                 or ForEachStatementSyntax or EventDeclarationSyntax or IndexerDeclarationSyntax
                 or SingleVariableDesignationSyntax or TupleElementSyntax or FromClauseSyntax or JoinClauseSyntax))
-            throw Error(token, "Частица の отделяет тип от имени в объявлении");
+            throw Error(token, Messages.DeclarationParticle);
         if (Has(token, "初期化") && token.Parent is not ConstructorDeclarationSyntax)
-            throw Error(token, "の初期化 используется при объявлении конструктора");
+            throw Error(token, Messages.ConstructorOnly);
     }
 
     public override void Visit(SyntaxNode? node)
@@ -54,7 +54,7 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
                 Declaration(c.Identifier);
                 break;
             case ConstructorDeclarationSyntax c when !Has(c.Identifier, "初期化"):
-                throw Error(c.Identifier, "Объявите конструктор через の初期化");
+                throw Error(c.Identifier, Messages.ConstructorDeclaration);
             case VariableDeclaratorSyntax v when !v.Identifier.Text.StartsWith("__js", StringComparison.Ordinal):
                 Declaration(v.Identifier);
                 break;
@@ -62,7 +62,7 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
                 if (v.Initializer?.Value is not ObjectCreationExpressionSyntax
                     { ArgumentList.Arguments: [{ Expression: ParenthesizedLambdaExpressionSyntax lambda }] }
                     || lambda.Body is not (InvocationExpressionSyntax or ConditionalAccessExpressionSyntax))
-                    throw Error(v.Identifier, "После 帰りに нужен вызов метода");
+                    throw Error(v.Identifier, Messages.DeferredMethod);
                 break;
             case StatementSyntax s:
                 var last = s.GetLastToken();
@@ -74,11 +74,11 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
                             or ConditionalAccessExpressionSyntax or ObjectCreationExpressionSyntax
                     };
                     if (call != Has(last, "ます"))
-                        throw Error(last, call ? "Вызов должен заканчиваться на ます" : "Здесь нужно окончание です");
+                        throw Error(last, call ? Messages.CallEnding : Messages.DesuEnding);
                 }
                 break;
             case FieldDeclarationSyntax field when Has(field.SemicolonToken, "ます"):
-                throw Error(field.SemicolonToken, "Поле объявляется с окончанием です");
+                throw Error(field.SemicolonToken, Messages.FieldEnding);
             case IdentifierNameSyntax name:
                 CheckReference(name);
                 break;
@@ -94,11 +94,11 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
         if (Has(id, "さん"))
         {
             if (symbol != null && !variable && symbol is not IPropertySymbol)
-                throw Error(id, $"«{id}» не переменная. Уберите さん");
+                throw Error(id, Messages.NotVariable(id.Text));
         }
         else if (variable && !(name.Parent is MemberAccessExpressionSyntax access && access.Name == name))
         {
-            throw Error(id, $"«{id}» и вы ещё не на ты. Обратитесь вежливо — {id}さん");
+            throw Error(id, Messages.MissingHonorific(id.Text));
         }
     }
 }
