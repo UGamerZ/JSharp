@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>jsharp</AssemblyName>
+    <Version>0.5.0</Version>
+    <Product>J#</Product>
+    <Description>A polite C# dialect with Japanese grammar.</Description>
+    <RepositoryUrl>https://github.com/UGamerZ/JSharp</RepositoryUrl>
+    <RoslynPath>$(MSBuildSDKsPath)/../Roslyn/bincore</RoslynPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Vocabulary.txt" LogicalName="Vocabulary.txt" />
+  </ItemGroup>
+  <!-- SDK Roslyn is host-specific ReadyToRun. Ship architecture-neutral IL for cross-publishing. -->
+  <ItemGroup Condition="'$(SelfContained)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SelfContained)' != 'true'">
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(RoslynPath)/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(RoslynPath)/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+</Project>

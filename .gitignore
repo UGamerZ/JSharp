@@ -1,0 +1,12 @@
+.dotnet/
+bin/
+obj/
+*.user
+__pycache__/
+
+/dist/
+/artifacts/
+.vs/
+.DS_Store
+*.suo
+tests/tmp*/

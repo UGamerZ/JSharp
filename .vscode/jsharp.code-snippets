@@ -1,0 +1,454 @@
+{
+  "J# · Program / プログラム / Программа": {
+    "prefix": "jstart",
+    "include": "**/*.jsh",
+    "body": [
+      "今日は",
+      "${1:Script}です",
+      "",
+      "$0",
+      "",
+      "ありがとうございました"
+    ]
+  },
+  "J# · Variable / 変数 / Переменная": {
+    "prefix": "jlet",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:int}の${2:x}は${3:0}です"
+    ]
+  },
+  "J# · Assignment / 代入 / Присваивание": {
+    "prefix": "jset",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:x}さんは${2:1}です"
+    ]
+  },
+  "J# · Print / 出力 / Вывод": {
+    "prefix": "jprint",
+    "include": "**/*.jsh",
+    "body": [
+      "コンソールで一行出力(${1:\"Hello!\"})ます"
+    ]
+  },
+  "J# · If / 条件 / Условие": {
+    "prefix": "jif",
+    "include": "**/*.jsh",
+    "body": [
+      "(${1:xさん == 0})だったら{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Else / その他 / Иначе": {
+    "prefix": "jelse",
+    "include": "**/*.jsh",
+    "body": [
+      "でなければ{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · While / 条件ループ / Пока": {
+    "prefix": "jwhile",
+    "include": "**/*.jsh",
+    "body": [
+      "(${1:xさん > 0})の間{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Range / 範囲 / Диапазон": {
+    "prefix": "jfor",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:i}は${2:1}から${3:10}まで{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Repeat / 繰り返し / Повтор": {
+    "prefix": "jrepeat",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:3}回{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · For each / 各要素 / Перебор": {
+    "prefix": "jeach",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:items}さんの各${2:item}について{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Filter / 絞り込み / Отбор": {
+    "prefix": "jfilter",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:items}さんのうち(${2:>= 60})だけ"
+    ]
+  },
+  "J# · Chunk / 分割 / Группы": {
+    "prefix": "jchunk",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:items}さんを${2:2}つずつ"
+    ]
+  },
+  "J# · Defer / 終了時 / При выходе": {
+    "prefix": "jdefer",
+    "include": "**/*.jsh",
+    "body": [
+      "帰りに ${1:コンソールで一行出力(\"See you!\")}ます"
+    ]
+  },
+  "J# · Function / 関数 / Функция": {
+    "prefix": "jfunc",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:int}の${2:Square}(${3:int}の${4:x}){",
+      "\t${5:${4}さん * ${4}さん}を返します",
+      "}"
+    ]
+  },
+  "J# · Class / クラス / Класс": {
+    "prefix": "jclass",
+    "include": "**/*.jsh",
+    "body": [
+      "classの${1:Name}{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Return / 戻り値 / Возврат": {
+    "prefix": "jreturn",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:xさん}を返します"
+    ]
+  },
+  "J# · Apology / おわび / Извинение": {
+    "prefix": "jsorry",
+    "include": "**/*.jsh",
+    "body": [
+      "お時間を頂戴し、申し訳ございません"
+    ]
+  },
+  "J# · Reference / 参照 / さん": {
+    "prefix": "jsan",
+    "include": "**/*.jsh",
+    "body": [
+      "さん"
+    ]
+  },
+  "J# · Statement / 文末 / です": {
+    "prefix": "jdesu",
+    "include": "**/*.jsh",
+    "body": [
+      "です"
+    ]
+  },
+  "J# · Call / 呼び出し / ます": {
+    "prefix": "jmasu",
+    "include": "**/*.jsh",
+    "body": [
+      "ます"
+    ]
+  },
+  "J# · Declaration / 宣言 / の": {
+    "prefix": "jno",
+    "include": "**/*.jsh",
+    "body": [
+      "の"
+    ]
+  },
+  "J# · Assignment particle / 代入の助詞 / は": {
+    "prefix": "jwa",
+    "include": "**/*.jsh",
+    "body": [
+      "は"
+    ]
+  },
+  "J# · Member / メンバー / で": {
+    "prefix": "jde",
+    "include": "**/*.jsh",
+    "body": [
+      "で"
+    ]
+  },
+  "J# · New object / 生成 / Создать объект": {
+    "prefix": "jnew",
+    "include": "**/*.jsh",
+    "body": [
+      "varの${1:cat}は新しい${2:Cat}($0)です"
+    ]
+  },
+  "J# · Read line / 一行入力 / Ввод строки": {
+    "prefix": "jread",
+    "include": "**/*.jsh",
+    "body": [
+      "stringの${1:name}はコンソールで一行入力()です"
+    ]
+  },
+  "J# · List / リスト / Список": {
+    "prefix": "jlist",
+    "include": "**/*.jsh",
+    "body": [
+      "varの${1:scores}は新しいリスト<${2:int}>()です"
+    ]
+  },
+  "J# · Method / メソッド / Метод": {
+    "prefix": "jmethod",
+    "include": "**/*.jsh",
+    "body": [
+      "公開 ${1:void}の${2:Greet}(){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Constructor / コンストラクター / Конструктор": {
+    "prefix": "jctor",
+    "include": "**/*.jsh",
+    "body": [
+      "公開 ${1:Cat}の初期化(${2:string}の${3:name}){",
+      "\t自分で${3}は${3}さんです",
+      "}"
+    ]
+  },
+  "J# · Math / 数学 / Математика": {
+    "prefix": "jmath",
+    "include": "**/*.jsh",
+    "body": [
+      "数学で${1:平方根}(${2:9})"
+    ]
+  },
+  "J# · Map / 変換 / Преобразование": {
+    "prefix": "jmap",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:items}さんを(${2:* 2})にして"
+    ]
+  },
+  "J# · Group by / グループ化 / Группировка": {
+    "prefix": "jgroup",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:items}さんを(${2:でCategory})ごとにの各${3:group}について{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Highest / 上位 / Наибольшие": {
+    "prefix": "jtop",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:scores}さんの上位${2:3}件"
+    ]
+  },
+  "J# · Lowest / 下位 / Наименьшие": {
+    "prefix": "jbottom",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:scores}さんの下位${2:3}件"
+    ]
+  },
+  "J# · Zip / 同時走査 / Две коллекции": {
+    "prefix": "jzip",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:names}と${2:scores}さんを一緒に(${3:name}と${4:score}){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Indexed loop / 番号付き / Нумерованный цикл": {
+    "prefix": "jindex",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:items}さんを番号付きで(${2:i}と${3:item}){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Parse / 解析 / Разбор строки": {
+    "prefix": "jparse",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:text}さんを${2:int}に変換できたら(${3:value}){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Null test / null 判定 / Проверка на null": {
+    "prefix": "jhas",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:Find()}があれば(${2:item}){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Dictionary lookup / 辞書検索 / Поиск в словаре": {
+    "prefix": "jget",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:prices}さんに(${2:keyさん})があれば(${3:price}){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Topic / 話題 / Тема блока": {
+    "prefix": "jtopic",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:order}さんについて{",
+      "\tで${2:Price}は${3:500}です",
+      "}"
+    ]
+  },
+  "J# · Implicit item / 要素名の省略 / Перебор без имени": {
+    "prefix": "jone",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:orders}さんを一つずつ{",
+      "\tコンソールで一行出力(で${2:Price})ます",
+      "}"
+    ]
+  },
+  "J# · Current topic / 現在の話題 / Текущая тема": {
+    "prefix": "jthis",
+    "include": "**/*.jsh",
+    "body": [
+      "それさん"
+    ]
+  },
+  "J# · List with と / とで列挙 / Перечисление と": {
+    "prefix": "jto",
+    "include": "**/*.jsh",
+    "body": [
+      "と"
+    ]
+  },
+  "J# · Multiple variables / 複数の変数 / Несколько переменных": {
+    "prefix": "jvars",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:int}の${2:x}と${3:y}と${4:z}は${5:0}です"
+    ]
+  },
+  "J# · Swap / 交換 / Обмен значениями": {
+    "prefix": "jswap",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:x}と${2:y}さんは${2}と${1}さんです"
+    ]
+  },
+  "J# · Shared call / 一括呼び出し / Общий вызов": {
+    "prefix": "jcallall",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:first}と${2:second}さんで${3:Greet}($0)ます"
+    ]
+  },
+  "J# · Parameters / 引数 / Параметры одного типа": {
+    "prefix": "jparams",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:int}の${2:x}と${3:y}と${4:z}"
+    ]
+  },
+  "J# · All / すべて / Все": {
+    "prefix": "jall",
+    "include": "**/*.jsh",
+    "body": [
+      "(${1:x}も${2:y}も${3:z}さん == ${4:0})だったら{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Any / いずれか / Любой": {
+    "prefix": "jany",
+    "include": "**/*.jsh",
+    "body": [
+      "(${1:x}か${2:y}か${3:z}さん == ${4:0})だったら{",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Switch / 分岐 / Выбор": {
+    "prefix": "jcase",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:code}さんで分岐{",
+      "\t${2:1}の場合です",
+      "\t$0",
+      "\t抜けます",
+      "\tそれ以外です",
+      "\t抜けます",
+      "}"
+    ]
+  },
+  "J# · For / 繰り返し文 / Цикл со счётчиком": {
+    "prefix": "jloop",
+    "include": "**/*.jsh",
+    "body": [
+      "繰り返し(intの${1:i}は0、${1}さん < ${2:10}、${1}さん++){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Public / 公開 / Открытый": {
+    "prefix": "jpublic",
+    "include": "**/*.jsh",
+    "body": [
+      "公開 "
+    ]
+  },
+  "J# · Private / 非公開 / Закрытый": {
+    "prefix": "jprivate",
+    "include": "**/*.jsh",
+    "body": [
+      "非公開 "
+    ]
+  },
+  "J# · Protected / 保護 / Защищённый": {
+    "prefix": "jprotected",
+    "include": "**/*.jsh",
+    "body": [
+      "保護 "
+    ]
+  },
+  "J# · Internal / 内部 / Внутренний": {
+    "prefix": "jinternal",
+    "include": "**/*.jsh",
+    "body": [
+      "内部 "
+    ]
+  },
+  "J# · File only / ファイル限定 / В пределах файла": {
+    "prefix": "jfile",
+    "include": "**/*.jsh",
+    "body": [
+      "ファイル限定 $0"
+    ]
+  },
+  "J# · Protected internal / 保護 内部 / Наследники или сборка": {
+    "prefix": "jprotectedinternal",
+    "include": "**/*.jsh",
+    "body": [
+      "保護 内部 $0"
+    ]
+  },
+  "J# · Private protected / 非公開 保護 / Наследники внутри сборки": {
+    "prefix": "jprivateprotected",
+    "include": "**/*.jsh",
+    "body": [
+      "非公開 保護 $0"
+    ]
+  }
+}

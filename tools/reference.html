@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J# 0.5</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192b3d;--red:#b73622;--line:#dfdfd8;--muted:#586775;--paper:#fbfaf6;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.7 system-ui,"Noto Sans CJK JP","Yu Gothic",sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;border-radius:5px}
+button:hover{background:#f2eee4}button[aria-pressed=true]{color:var(--red);background:#f7e9e1}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.bar,main{max-width:1240px;padding:0 32px;margin:auto;display:flex;align-items:center}
+.bar{height:80px;gap:32px}
+.logo{font-size:32px;font-weight:850;letter-spacing:-2px;line-height:1;display:flex;align-items:center}
+.logo:before{content:"";width:23px;height:23px;background:#ce3c24;border-radius:50%;margin-right:10px}
+small{font:13px var(--mono);color:var(--muted);letter-spacing:0;margin-left:10px}
+#tabs,#lang{display:flex;gap:5px;font-size:14px;font-weight:600}
+#lang{margin-left:auto;font:600 13px var(--mono)}
+.bar button{padding:8px 14px}
+main{align-items:start;gap:clamp(30px,6vw,88px)}
+aside{flex:none;width:280px;position:sticky;top:81px;max-height:calc(100vh - 81px);overflow:auto;padding:34px 0}
+aside button{display:flex;align-items:baseline;gap:11px;text-align:left;font-size:14px;line-height:1.45;padding:9px 10px;width:100%;margin-bottom:2px}
+aside span,.eyebrow{font:600 12px var(--mono);letter-spacing:1px;color:var(--red)}
+aside span{opacity:.76;min-width:2ch}
+article{min-width:0;flex:1;padding:44px 0 76px}
+h1{font:700 clamp(31px,4vw,48px)/1.18 Georgia,"Noto Serif CJK JP",serif;letter-spacing:-.03em;margin:12px 0 24px;text-wrap:balance}
+h2{font-size:19px;line-height:1.35;margin:32px 0 12px}
+p{max-width:74ch;margin:18px 0;overflow-wrap:anywhere}
+code{font: .9em var(--mono);color:#9e3525;background:#f4ebe3;padding:2px 4px;border-radius:4px}
+pre{font:14px/1.95 var(--mono);background:var(--ink);margin:0;color:#f6f5eb;overflow:auto;padding:16px 22px 20px;tab-size:4}
+figure{margin:22px 0;border-radius:10px;overflow:hidden}
+figcaption{display:flex;align-items:center;justify-content:space-between;background:#22394d;color:#ebf0ee;padding:10px 18px;font:13px var(--mono)}
+figcaption button{color:#e4edea;border:1px solid #607789;padding:4px 10px;font:12px system-ui}figcaption button:hover{background:#415d70}
+b{color:#ffd091;font-weight:500}em{color:#aadacc;font-style:normal}
+footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding-top:18px;margin-top:36px}
+footer button{color:var(--red);font-weight:600;font-size:14px;text-align:left;padding:6px}
+footer button:last-child{margin-left:auto;text-align:right}
+input,select{background:white;border:1px solid #bac2c5;padding:11px 14px;border-radius:6px;width:100%;min-width:0}
+#jump{display:none}#number{color:var(--muted);margin-top:10px;font:14px var(--mono)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;line-height:1.55;text-align:left}
+tr{border-bottom:1px solid var(--line)}th,td{padding:10px 8px;vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:600;color:var(--muted);background:#f0efe9}th:nth-child(-n+2){width:30%}
+td:first-child{color:var(--red);font-weight:600}td:nth-child(2){font-family:var(--mono)}
+@media(max-width:850px){
+ .bar,main{padding:0 18px}.bar{height:auto;flex-wrap:wrap;gap:10px;padding-block:12px}
+ #tabs{width:100%;order:3;font-size:13px;justify-content:space-between}.bar button{padding:6px 9px}
+ .logo{font-size:26px}aside{display:none}main{display:block}#jump{display:block;margin-top:20px}
+ article{padding:24px 0 50px}pre{font-size:13px;padding:14px}body{font-size:15px}
+ th,td{padding:8px 4px;font-size:12px}h1{margin:10px 0 16px}
+}
+</style>
+<header><div class="bar"><div class="logo">J#<small>v0.5</small></div><nav id="tabs"></nav><nav id="lang"></nav></div></header>
+<main><aside></aside><select id="jump"></select><article></article></main>
+<script>
+const {guide,groups,labels,examples,counts,tabs,meanings}=__DATA__;
+const $=q=>document.querySelector(q), article=$('article');
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const ids=['ru','en','ja'], files=Object.keys(examples), categories=Object.keys(labels);
+let l=0, tab=0, index=[0,0,0], query='';
+const tr=(...a)=>a[l], active=(x,y)=>'aria-pressed="'+(x===y)+'"';
+function menu(){
+ if(tab===0)return guide.map(g=>g.title[l]);
+ if(tab===1)return [tr('Все разделы','All categories','すべて'),...categories.map(k=>labels[k][l])];
+ return files.map(k=>k+'.jsh');
+}
+function code(s,caption='J#',shell=false){
+ const body=shell?esc(s):s.split(/("(?:\\.|[^"\\])*"|\/\/[^\n]*|今日は|ありがとうございました|お時間を頂戴し、申し訳ございません|です|ます|だったら|非公開|公開|保護|内部|ファイル限定)/g).map((v,i)=>i%2?(v.startsWith('"')||v.startsWith('/')?'<em>'+esc(v)+'</em>':'<b>'+esc(v)+'</b>'):esc(v)).join('');
+ return '<figure><figcaption>'+esc(caption)+'<button data-copy>'+tr('Копировать','Copy','コピー')+'</button></figcaption><pre>'+body+'</pre></figure>';
+}
+function block([type,v]){
+ if(type==='example')return code(examples[v],v+'.jsh');
+ if(type==='p')return '<p>'+esc(v[l]).replace(/`([^`]+)`/g,'<code>$1</code>')+'</p>';
+ return type==='sh'?code(v,'Terminal',true):code(v);
+}
+function results(){
+ const selected=categories[index[1]-1], needle=query.trim().toLowerCase();
+ let html='',total=0;
+ for(const g of groups){
+  if(selected&&g.section!==selected)continue;
+  const rows=g.rows.filter(r=>r.some(x=>x.toLowerCase().includes(needle)));
+  if(!rows.length)continue;
+  total+=rows.length;
+  html+='<h2>'+esc(g.title[l])+'</h2><table><thead><tr><th>J#</th><th>C# / .NET</th><th>'+meanings[l]+'</th></tr></thead><tbody>'+
+   rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[l+2])+'</td></tr>').join('')+'</tbody></table>';
+ }
+ $('#number').textContent=tr('Найдено','Matches','件数')+' · '+total;
+ $('#results').innerHTML=html||'<p>'+tr('Попробуйте другое слово или раздел.','Try another term or category.','別の語句や分類をお試しください。')+'</p>';
+}
+function render(reset=true){
+ const m=menu(), n=index[tab], title=tabs[tab][l];
+ document.documentElement.lang=ids[l];document.title='J# · '+m[n];
+ $('#tabs').innerHTML=tabs.map((v,i)=>'<button data-tab="'+i+'" '+active(i,tab)+'>'+v[l]+'</button>').join('');
+ $('#lang').innerHTML=['RU','EN','日本語'].map((v,i)=>'<button data-lang="'+i+'" '+active(i,l)+'>'+v+'</button>').join('');
+ $('aside').innerHTML=m.map((v,i)=>'<button data-n="'+i+'" '+active(i,n)+'><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(v)+'</button>').join('');
+ $('#jump').innerHTML=m.map((v,i)=>'<option value="'+i+'">'+esc(v)+'</option>').join('');
+ $('#jump').value=n;$('#jump').setAttribute('aria-label',title);
+ let html='<div class="eyebrow">'+title.toUpperCase()+'　/　'+(n+1)+' — '+m.length+'</div><h1>'+esc(tab===1&&!n?title:m[n])+'</h1>';
+ if(tab===0)html+=guide[n].blocks.map(block).join('');
+ if(tab===1){
+  const hint=tr('Поиск','Search','検索')+'　·　WriteLine, 辞書, '+tr('цикл','loop','ループ');
+  html+='<input type="search" aria-label="'+hint+'" placeholder="'+hint+'"><div id="number" aria-live="polite"></div><div id="results"></div>';
+ }
+ if(tab===2)html+=code(examples[files[n]],m[n])+code('./jsharp run examples/'+m[n],'Terminal',true);
+ html+='<footer>'+(n?'<button data-n="'+(n-1)+'">← '+esc(m[n-1])+'</button>':'<span></span>')+
+  (n<m.length-1?'<button data-n="'+(n+1)+'">'+esc(m[n+1])+' →</button>':'<span></span>')+'</footer>';
+ article.innerHTML=html;
+ if(tab===1){$('input').value=query;$('input').oninput=e=>{query=e.target.value;results()};results()}
+ if(reset)window.scrollTo(0,0);
+ const side=$('aside'), current=$('aside [aria-pressed=true]');
+ if(current.offsetTop<side.scrollTop||current.offsetTop+current.offsetHeight>side.scrollTop+side.clientHeight)side.scrollTop=current.offsetTop-30;
+}
+$('#jump').onchange=e=>{index[tab]=Number(e.target.value);render()};
+document.onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if('lang'in d){l=+d.lang;render(false)}
+ if('tab'in d){tab=+d.tab;render()}
+ if('n'in d){index[tab]=+d.n;render()}
+ if('copy'in d){
+  const pre=b.closest('figure').querySelector('pre'), text=b.textContent;
+  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='✓'}
+  catch{const range=document.createRange();range.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);b.textContent='Ctrl+C'}
+  setTimeout(()=>b.textContent=text,1500)
+ }
+};
+render();
+</script>
+</html>

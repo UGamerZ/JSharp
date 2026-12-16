@@ -1,0 +1,39 @@
+# J# · 今日は
+
+[English](#english) · [日本語](#日本語) · [Русский](#русский)
+
+## English
+
+Extract the entire archive and open a terminal in the extracted folder. Keep the runtime files next to the launcher. No SDK is needed. Linux builds target glibc. The Windows and macOS builds have no publisher signature or notarization. Run only trusted scripts. They execute with your permissions.
+
+Open [reference.html](reference.html) in a browser to search the dictionary offline. Try changing `も` to `か` in [Checks.jsh](examples/Checks.jsh) and compare the generated C# with `emit`.
+
+## 日本語
+
+アーカイブをすべて展開し、展開先のフォルダーでターミナルを開きます。実行ファイルとランタイムは同じ場所に置いてください。SDK は不要です。Linux 版は glibc 向けです。Windows 版と macOS 版には発行元の署名や公証がありません。スクリプトは利用者の権限で実行されるので、信頼できるものだけを実行してください。
+
+[reference.html](reference.html) をブラウザーで開くと、オフラインで辞書を検索できます。[Checks.jsh](examples/Checks.jsh) の `も` を `か` に変えて、`emit` で生成した C# を比べてみましょう。
+
+## Русский
+
+Распакуйте архив целиком и откройте терминал в полученной папке. Оставьте файлы среды выполнения рядом с программой. Устанавливать SDK не нужно. Сборки Linux рассчитаны на glibc. У версий для Windows и macOS нет подписи издателя и нотариализации. Запускайте только доверенные скрипты. Они выполняются с вашими правами.
+
+Откройте [reference.html](reference.html) в браузере для поиска по словарю без интернета. Попробуйте в [Checks.jsh](examples/Checks.jsh) заменить `も` на `か` и сравнить полученный C# командой `emit`.
+
+### Linux · macOS
+
+```sh
+./jsharp --version
+./jsharp run examples/Hello.jsh
+./jsharp emit examples/Checks.jsh
+./jsharp words --ja WriteLine
+```
+
+### Windows · PowerShell
+
+```powershell
+.\jsharp.exe --version
+.\jsharp.exe run examples\Hello.jsh
+.\jsharp.exe emit examples\Checks.jsh
+.\jsharp.exe words --en WriteLine
+```

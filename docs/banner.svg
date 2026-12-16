@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 324" width="1200" height="324" role="img" aria-labelledby="title">
+  <title id="title">J# · 今日は · A polite C# dialect</title>
+  <defs>
+    <pattern id="waves" width="68" height="36" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#91bbbe" stroke-width="1.2">
+        <path d="M0 36a34 34 0 0 1 68 0 M6 36a28 28 0 0 1 56 0 M12 36a22 22 0 0 1 44 0 M18 36a16 16 0 0 1 32 0 M24 36a10 10 0 0 1 20 0"/>
+      </g>
+    </pattern>
+    <clipPath id="page"><rect width="1200" height="324" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#page)">
+    <rect width="1200" height="324" fill="#14293d"/>
+    <circle cx="924" cy="169" r="127" fill="#f26649"/>
+    <path fill="#738f9c" d="M405 324Q586 290 689 244L780 215 855 185 930 232 1052 196 1200 147V324Z"/>
+    <path fill="#38566c" d="M410 324Q732 282 839 187L896 134 945 134 988 176Q1059 241 1200 254V324Z"/>
+    <path fill="#fff3dc" d="M788 225Q813 211 839 187L896 134 945 134 988 176 1030 208 968 186 946 175 960 200 923 172 896 200 907 174 875 191 879 180 837 211 845 197Z"/>
+    <path fill="#203d53" d="M359 324Q555 273 680 286T986 253Q1137 201 1200 214V324Z"/>
+    <path fill="url(#waves)" opacity=".5" d="M470 324Q633 281 790 296T1094 258Q1174 233 1200 245V324Z"/>
+    <g fill="none" stroke="#fdf3dc" stroke-width="4" stroke-linecap="round" opacity=".9">
+      <path d="M635 115h104m-45-14h99m-63 28h91m238 15h95m-115 14h62"/>
+    </g>
+    <g fill="#fff7e8" font-family="DejaVu Sans, Arial, sans-serif">
+      <text x="72" y="207" font-size="184" font-weight="bold" letter-spacing="-12">J#</text>
+      <text x="350" y="162" font-family="Noto Serif CJK JP, Yu Mincho, serif" font-size="64" font-weight="bold" letter-spacing="10">今日は</text>
+      <text x="354" y="208" font-size="20" letter-spacing="3.6">A POLITE C# DIALECT</text>
+      <path d="M318 86v142" stroke="#9fb6b9" stroke-width="2"/>
+      <circle cx="82" cy="267" r="6" fill="#f26649"/>
+      <text x="102" y="272" font-family="monospace" font-size="16" fill="#afcdce" letter-spacing="2">JSHARP  /  0.5.0</text>
+    </g>
+  </g>
+</svg>
