@@ -48,7 +48,8 @@ sealed partial class Translator
             using System.Collections.Concurrent;
 
             """);
-        if (body.Count == 0) cs.AppendLine(";");
+        // A greeting and a thank-you are a complete, silent program.
+        if (body.Count == 0) cs.AppendLine("return;");
         int previous = -1;
         foreach (var (n, code) in body.Concat(types))
         {
@@ -90,7 +91,7 @@ sealed partial class Translator
         if (t.Contains("{") || t.Contains("}")) throw Error("Скобки блока требуют отдельной строки");
         string end = t[^1];
         if (end is not ("です" or "ます"))
-            throw Error("Завершите строку на です или вызов на ます");
+            throw Error("Не обрывайте фразу на полуслове. Завершите строку на です или вызов на ます");
         t.RemoveAt(t.Count - 1);
         if (t.Count == 0) throw Error("Перед окончанием нужна инструкция");
         if (ControlStatement(t, end) is { } control) return control;

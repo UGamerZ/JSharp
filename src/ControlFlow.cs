@@ -9,6 +9,11 @@ sealed partial class Translator
     // Return null for a normal expression statement.
     string? ControlStatement(List<string> t, string end)
     {
+        if (t is ["本日はここまで"])
+            return end == "です" ? "break;" : throw Error("Заседание закрывают словами 本日はここまでです");
+        if (t is ["お茶にし"])
+            return end == "ます" ? "await global::System.Threading.Tasks.Task.Yield();"
+                : throw Error("Чай сам себя не заварит. Напишите お茶にします");
         if (t is ["それ以外"] or [_, .., "の場合"] or [_, "の場所"])
         {
             if (end != "です") throw Error("У метки должно быть окончание です");
@@ -16,13 +21,13 @@ sealed partial class Translator
             if (t[^1] == "それ以外") return "default:";
             return $"case {Expr(t[..^1])}:";
         }
-        if (t[^1] is "を返し" or "返し" or "お先に失礼し" or "を投げ" or "次へ進み" or "抜け"
+        if (t[^1] is "を返し" or "返し" or "お先に失礼し" or "を投げ" or "次へ進み" or "次の方、お願いし" or "抜け"
             or "を順に返し" or "列挙終了し" or "再送出し" or "へ移り" or "の場合へ移り" or "それ以外へ移り" or "を省略し")
         {
             if (end != "ます") throw Error("Здесь нужно окончание ます");
             return t switch
             {
-                ["次へ進み"] => "continue;",
+                ["次へ進み" or "次の方、お願いし"] => "continue;",
                 ["抜け"] => "break;",
                 ["返し" or "お先に失礼し"] => "return;",
                 [_, .., "を返し"] => $"return {Expr(t[..^1])};",
@@ -53,6 +58,7 @@ sealed partial class Translator
 
     string? ControlHeader(List<string> t, ref Topic topic)
     {
+        if (t is ["お言葉ですが", "(", .., ")"]) return $"if (!{Expr(t[1..])})";
         if (t is ["まず"]) return "do";
         if (t is ["試し", "ます"]) return "try";
         if (t is ["最後に"]) return "finally";

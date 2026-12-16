@@ -1,88 +1,71 @@
 # J#
 
-[English](README.en.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
+**English** · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-A C# dialect with Japanese grammar.<br>
-日本語の文法を取り入れた C# 方言です。<br>
-Диалект C# с японской грамматикой.
+J# is a C# dialect with Japanese grammar. Even the smallest program greets you, introduces itself and says thank you.
 
 ```jsh
 今日は
-TeaBreakです
+TeaBreakと申します
 
 intのamyとleoとmiaは2と1と0です
 (amyかleoかmiaさん == 0)だったら{
-    コンソールで一行出力("More tea?")ます
+    コンソールで一行出力("More tea?")いたします
 }
 
 ありがとうございました
 ```
 
-The program prints `More tea?` if anyone has an empty cup.<br>
-誰か一人でもお茶がなくなると、`More tea?` と表示します。<br>
-Если хотя бы у одного гостя закончился чай, программа выведет `More tea?`.
+The program asks `More tea?` if anyone has an empty cup. The particle `か` lets all three names share one comparison.
 
-## Particles · 助詞 · Частицы
+## Particles
 
-| J# | C# | English · 日本語 · Русский |
+| J# | C# | Meaning |
 |---|---|---|
-| `intのxとyは0です` | `int x = 0, y = 0;` | Share a type · 型を共有 · Общий тип |
-| `xもyさん >= 0` | `x >= 0 && y >= 0` | Both · 両方 · Оба |
-| `xかyさん == 0` | `x == 0 \|\| y == 0` | Either · いずれか · Хотя бы один |
-| `xとyさんはyとxさんです` | `(x, y) = (y, x);` | Swap · 交換 · Обмен |
-| `xsさんのうち(>= 60)だけ` | `xs.Where(x => x >= 60)` | Filter · 絞り込み · Отбор |
+| `intのxとyは0です` | `int x = 0, y = 0;` | Share a type and initializer |
+| `xもyさま >= 0` | `x >= 0 && y >= 0` | Both pass |
+| `xかyさん == 0` | `x == 0 \|\| y == 0` | Either passes |
+| `xとyさんはyとxさんです` | `(x, y) = (y, x);` | Swap values |
+| `xsさんのうち(>= 60)だけ` | `xs.Where(x => x >= 60)` | Filter a sequence |
 
-## Grammar · 文法 · Грамматика
+## Etiquette
 
-Start with `今日は`, introduce the program with `です` and close with `ありがとうございました`. The compiler expects an apology every 20 lines.<br>
-`今日は` で始め、`です` で名乗り、最後に `ありがとうございました` と書きます。20 行ごとにおわびが必要です。<br>
-Начните с `今日は`, представьтесь через `です` и завершите программу словом `ありがとうございました`. Каждые 20 строк компилятор ждёт извинения.
+Address variables with `さん` or the more respectful `さま`. Apologize every 20 lines, including blank lines and comments. Run `polish` with `--keigo` and by line 100 you’ll be apologizing for the time spent apologizing.
 
-| | Grammar · 文法 · Грамматика | Dictionary · 辞書 · Словарь |
-|---|---|---|
-| English | [17 chapters](README.en.md) | [555 entries](docs/dictionary.en.md) |
-| 日本語 | [全 17 章](README.ja.md) | [555 項目](docs/dictionary.ja.md) |
-| Русский | [17 разделов](README.ru.md) | [555 статей](docs/dictionary.ru.md) |
+In [Boardroom.jsh](examples/Boardroom.jsh), the director is absent. The operator `ご不在なら` gives the chair to the office cat. Try `お言葉ですが(p){` to disagree politely or `お茶にします` to yield for tea.
 
-[20 examples · サンプル · Примеры](examples)　·　[Offline HTML · オフライン版 · Справочник](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/reference.html)　·　[VS Code](.vscode/jsharp.code-snippets)
+[Language guide](docs/guide.en.md) · [Dictionary (570 entries)](docs/dictionary.en.md) · [21 examples](examples) · [Offline reference](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/reference.html) · [VS Code](.vscode/jsharp.code-snippets)
 
-## [J# 0.5.0](https://github.com/UGamerZ/JSharp/releases/tag/v0.5.0)
+## Run a program
 
-| Platform | x64 | ARM64 |
-|---|---|---|
-| Windows | [ZIP · Intel / AMD](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/JSharp-0.5.0-win-x64.zip) | [ZIP · Arm](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/JSharp-0.5.0-win-arm64.zip) |
-| macOS | [tar.gz · Intel](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/JSharp-0.5.0-osx-x64.tar.gz) | [tar.gz · Apple silicon](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/JSharp-0.5.0-osx-arm64.tar.gz) |
-| Linux · glibc | [tar.gz · Intel / AMD](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/JSharp-0.5.0-linux-x64.tar.gz) | [tar.gz · Arm](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/JSharp-0.5.0-linux-arm64.tar.gz) |
-
-[SHA-256](https://github.com/UGamerZ/JSharp/releases/download/v0.5.0/SHA256SUMS.txt)　·　[Release notes · リリースノート · О релизе](RELEASE.md)
-
-Extract the entire archive. The runtime is included. Run only trusted scripts.<br>
-すべて展開してください。ランタイムは同梱されています。信頼できるスクリプトのみ実行してください。<br>
-Распакуйте архив целиком. Среда выполнения уже внутри. Запускайте только доверенные скрипты.
+Extract the [archive for your platform](https://github.com/UGamerZ/JSharp/releases/tag/v0.6.0) and open a terminal in that folder. The .NET runtime is included. Scripts run with your permissions, so only run code you trust.
 
 **Windows · PowerShell**
 
 ```powershell
-.\jsharp.exe run examples\Hello.jsh
-.\jsharp.exe words --en WriteLine
+.\jsharp.exe run examples\Boardroom.jsh
+.\jsharp.exe check examples\Boardroom.jsh --keigo en
 ```
 
 **macOS · Linux**
 
 ```sh
-./jsharp run examples/Hello.jsh
-./jsharp emit examples/Checks.jsh
+./jsharp run examples/Boardroom.jsh
+./jsharp check examples/Boardroom.jsh --keigo en
 ```
 
-## From source · ソースから実行 · Из исходников
-
-[.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) · Python 3.9+ (tests / テスト / тесты)
+To run from source, install [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) and use the repository root.
 
 ```sh
-dotnet run --project src -- run examples/Hello.jsh
-python3 tests/test_cli.py -v
-python3 tools/build_docs.py
-python3 tools/package.py --rid linux-x64
+dotnet run --project src -- run examples/Boardroom.jsh
 ```
 
-[Compiler · コンパイラー · Компилятор](src)　·　[Grammar · 文法 · Грамматика](tools/guide.txt)　·　[Lexicon · 語彙 · Лексика](src/Vocabulary.txt)
+## [J# 0.6.0](https://github.com/UGamerZ/JSharp/releases/tag/v0.6.0)
+
+| Platform | Intel / AMD (x64) | ARM64 |
+|---|---|---|
+| Windows | [ZIP](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-win-x64.zip) | [ZIP](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-win-arm64.zip) |
+| macOS | [Intel](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-osx-x64.tar.gz) | [Apple silicon](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-osx-arm64.tar.gz) |
+| Linux · glibc | [tar.gz](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-linux-x64.tar.gz) | [tar.gz](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/JSharp-0.6.0-linux-arm64.tar.gz) |
+
+[SHA-256](https://github.com/UGamerZ/JSharp/releases/download/v0.6.0/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Compiler](src) · [Tests](tests/test_cli.py)

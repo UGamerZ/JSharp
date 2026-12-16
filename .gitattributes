@@ -2,4 +2,4 @@
 *.jsh text eol=lf linguist-language=C#
 docs/dictionary.*.md linguist-generated=true
 docs/reference.html linguist-generated=true
-README.*.md linguist-generated=true
+docs/guide.*.md linguist-generated=true

@@ -98,7 +98,7 @@ sealed class Grammar(SemanticModel model) : CSharpSyntaxWalker(SyntaxWalkerDepth
         }
         else if (variable && !(name.Parent is MemberAccessExpressionSyntax access && access.Name == name))
         {
-            throw Error(id, $"Обратитесь вежливо — {id}さん");
+            throw Error(id, $"«{id}» и вы ещё не на ты. Обратитесь вежливо — {id}さん");
         }
     }
 }

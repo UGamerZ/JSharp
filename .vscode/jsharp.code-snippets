@@ -450,5 +450,61 @@
     "body": [
       "非公開 保護 $0"
     ]
+  },
+  "J# · Guest / お客様 / Гость": {
+    "prefix": "jsama",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:guest}さま"
+    ]
+  },
+  "J# · Tea break / お茶 / Чайная пауза": {
+    "prefix": "jteabreak",
+    "include": "**/*.jsh",
+    "body": [
+      "お茶にします"
+    ]
+  },
+  "J# · Politely disagree / 反論 / Вежливое возражение": {
+    "prefix": "jobjectif",
+    "include": "**/*.jsh",
+    "body": [
+      "お言葉ですが(${1:readyさん}){",
+      "\t$0",
+      "}"
+    ]
+  },
+  "J# · Absent / ご不在 / В отсутствие": {
+    "prefix": "jabsent",
+    "include": "**/*.jsh",
+    "body": [
+      "${1:director}さま ご不在なら ${2:\"The office cat\"}"
+    ]
+  },
+  "J# · Next speaker / 次の方 / Следующий": {
+    "prefix": "jnext",
+    "include": "**/*.jsh",
+    "body": [
+      "次の方、お願いします"
+    ]
+  },
+  "J# · Adjourn / 閉会 / Закрыть заседание": {
+    "prefix": "jclose",
+    "include": "**/*.jsh",
+    "body": [
+      "本日はここまでです"
+    ]
+  },
+  "J# · Formal introduction / 自己紹介 / Представиться": {
+    "prefix": "jkeigo",
+    "include": "**/*.jsh",
+    "body": [
+      "今日は",
+      "${1:Meeting}と申します",
+      "",
+      "$0",
+      "",
+      "ありがとうございました"
+    ]
   }
 }

@@ -11,30 +11,33 @@ static class Program
 {
     const string Help = """
         jsharp --help [ru|en|ja]  ·  jsharp words [--ru|--en|--ja] [поиск]
-        J# 0.5 · Компилятор вежливого C#
+        J# 0.6 · Компилятор вежливого C#
         jsharp run    файл.jsh [аргументы...]   Запустить
         jsharp words  [часть слова]            Найти слово в словаре J# и .NET
         jsharp check  файл.jsh                  Проверить грамматику и типы
+        jsharp check  файл.jsh --keigo [ru|en|ja]   Отчёт отдела этикета
         jsharp emit   файл.jsh                  Показать C#
-        jsharp polish файл.jsh                  Расставить извинения и вывести текст
+        jsharp polish файл.jsh [--keigo]        Извиняться каждые 20 строк, с --keigo всё сильнее
         """;
 
     static string Usage(string? language) => language switch
     {
         "en" => """
-            J# 0.5 · A polite C# dialect
+            J# 0.6 · A polite C# dialect
             jsharp run file.jsh [args...]     Compile and run
             jsharp check file.jsh             Check grammar, etiquette and types
+            jsharp check file.jsh --keigo [en|ja|ru]   Etiquette report
             jsharp emit file.jsh              Print C# source
-            jsharp polish file.jsh            Insert apologies every 20 lines
+            jsharp polish file.jsh [--keigo]  Apologize every 20 lines, more earnestly with --keigo
             jsharp words [--en|--ja|--ru] [query]   Search the dictionary
             """,
         "ja" => """
-            J# 0.5 · 礼儀正しい C# 方言
+            J# 0.6 · 礼儀正しい C# 方言
             jsharp run file.jsh [引数...]     コンパイルして実行
             jsharp check file.jsh             文法、礼儀、型を検査
+            jsharp check file.jsh --keigo [ja|en|ru]   礼儀の報告書
             jsharp emit file.jsh              C# ソースを表示
-            jsharp polish file.jsh            20 行ごとにおわびを挿入
+            jsharp polish file.jsh [--keigo]  20 行ごとにおわびを挿入。--keigo で徐々に丁寧に
             jsharp words [--ja|--en|--ru] [語句]   辞書を検索
             """,
         _ => Help
@@ -60,8 +63,9 @@ static class Program
             Vocabulary.Print(string.Join(" ", args.Skip(lang == null ? 1 : 2)), lang);
             return 0;
         }
-        if (args.Length < 2 || args[0] is not ("check" or "emit" or "run" or "polish") ||
-            args.Length > 2 && args[0] != "run")
+        bool report = args is ["check", _, "--keigo"] or ["check", _, "--keigo", "ru" or "en" or "ja"];
+        bool formal = args is ["polish", _, "--keigo"];
+        if (!report && !formal && args is not (["run", _, ..] or ["check" or "emit" or "polish", _]))
         {
             Console.Error.WriteLine(Help);
             return 2;
@@ -72,7 +76,7 @@ static class Program
             var lines = File.ReadAllLines(file, new UTF8Encoding(false, true));
             if (args[0] == "polish")
             {
-                foreach (string line in Etiquette.Polish(lines)) Console.WriteLine(line);
+                foreach (string line in Etiquette.Polish(lines, formal)) Console.WriteLine(line);
                 return 0;
             }
             var name = Etiquette.Validate(lines);
@@ -97,7 +101,9 @@ static class Program
             if (Errors(result.Diagnostics)) return 1;
             if (args[0] == "check")
             {
-                Console.WriteLine($"{name} — проверка пройдена");
+                Console.WriteLine(report
+                    ? Etiquette.Report(name, lines, args.ElementAtOrDefault(3) ?? "ru")
+                    : $"{name} — проверка пройдена");
                 return 0;
             }
             if (args[0] == "emit")

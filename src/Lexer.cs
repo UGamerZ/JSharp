@@ -12,6 +12,8 @@ static class Lexer
         \G(?:
               \s+ | //.*
             | "(?:\\.|[^"\\])*" | '(?:\\.|[^'\\])*'
+            | お言葉ですが | お茶にし | 本日はここまで | 次の方、お願いし
+            | でございます | いたします | さま | あいにく | お帰りの際に
             | @WORDS@
             | でなければ | で分岐 | で選ぶ | だったら | のうち | つずつ | について | の各 | の間繰り返し | の間 | の初期化
             | から | まで | だけ | です | ます | さん | それ以外へ移り | それ以外 | それ | を返し | を投げ
@@ -62,7 +64,18 @@ static class Lexer
                 throw new LanguageError(number, $"Модификатор доступа «{value}» пишется «{modifier}»");
             if (value.StartsWith("__js", StringComparison.Ordinal) || Replaced.Contains(value))
                 throw new LanguageError(number, $"«{value}» недоступно в J#. Проверьте таблицу синтаксиса");
-            tokens.Add(value == "?で" ? "?." : Vocabulary.Keyword(value));
+            if (value is "さん" or "さま" && tokens.LastOrDefault() == "さん")
+                throw new LanguageError(number, "Достаточно одного さん или さま. Переменная уже поклонилась.");
+            tokens.Add(value switch
+            {
+                "?で" => "?.",
+                "さま" => "さん",
+                "でございます" => "です",
+                "いたします" => "ます",
+                "あいにく" => "でなければ",
+                "お帰りの際に" => "帰りに",
+                _ => Vocabulary.Keyword(value)
+            });
         }
         if (fileIndex >= 0 && tokens.Skip(fileIndex + 1).Any(t =>
                 t is "class" or "struct" or "interface" or "record" or "enum" or "delegate"))

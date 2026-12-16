@@ -1,15 +1,15 @@
-# J# 0.5 · Dictionary (555)
+# J# 0.6 · Dictionary (570)
 
 [Русский](dictionary.ru.md) · [English](dictionary.en.md) · [日本語](dictionary.ja.md)
 
-[Guide](../README.en.md) · [Offline reference](reference.html)
+[J#](../README.md) · [Guide](guide.en.md) · [Offline reference](reference.html)
 
 - [Keywords (83)](#keyword)
 - [Access (5)](#access)
-- [Operators (59)](#operator)
+- [Operators (60)](#operator)
 - [.NET types and namespaces (120)](#type)
 - [.NET methods and properties (213)](#member)
-- [Grammar and constructs (75)](#syntax)
+- [Grammar and constructs (89)](#syntax)
 
 <a id="keyword"></a>
 
@@ -191,6 +191,7 @@
 
 | J# | C# / .NET | Meaning |
 |---|---|---|
+| `ご不在なら` | `??` | Use a fallback if the addressee is absent |
 | `なければ` | `??` | Fallback for null |
 | `なければ代入` | `??=` | Assign only if null |
 | `安全参照` | `?.` | Null-conditional member access |
@@ -662,6 +663,25 @@
 | `型指定(int, xさん)` | `(int)x` | Explicit cast |
 | `「…」` | `{…}` | Inline braces |
 | `、` | `;` | Internal separator |
+
+### Business etiquette
+
+| J# | C# / .NET | Meaning |
+|---|---|---|
+| `Demoと申します` | `assembly name` | Introduce the script humbly on line two |
+| `でございます` | `;` | Formal です, also for introductions |
+| `いたします` | `call();` | Humble ます for a call |
+| `xさま` | `x` | Extra respect in place of さん |
+| `お言葉ですが(p){` | `if (!(p))` | Politely disagree when the condition is false |
+| `あいにく{` | `else` | Unfortunately, take the other branch |
+| `次の方、お願いします` | `continue` | Invite the next person |
+| `本日はここまでです` | `break` | End the meeting |
+| `お茶にします` | `await Task.Yield()` | Yield for a tea break |
+| `お帰りの際に F()ます` | `defer` | See a guest out on scope exit |
+| `重ね重ね申し訳ございません` | `apology` | Apologize once again |
+| `長話になってしまい、申し訳ございません` | `apology` | Apologize for talking too long |
+| `何度もお詫びしてしまい、申し訳ございません` | `apology` | Apologize for repeated apologies |
+| `お詫びにまでお時間を頂戴し、誠に申し訳ございません` | `apology` | Apologize for the time taken by apologies |
 
 ### Selection and guards
 

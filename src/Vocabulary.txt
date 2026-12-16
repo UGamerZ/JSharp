@@ -1,4 +1,4 @@
-# J# 0.5    C# / .NET
+# J# 0.6    C# / .NET
 [keyword]
 # Базовые типы	Built-in types	組み込み型
 整数	int	32-битное целое	32-bit integer	32 ビット符号付き整数
@@ -140,6 +140,7 @@
 右移動代入	>>=	Сдвинуть вправо и записать	Right shift and assign	右シフトして代入
 符号無右移動代入	>>>=	Сдвинуть с нулями и записать	Zero-fill shift and assign	ゼロ埋め右シフトして代入
 # Обращение, null, диапазоны и функции	Access, null, ranges and functions	アクセス、null、範囲、関数
+ご不在なら	??	Если адресат отсутствует, подставить запасное значение	Use a fallback if the addressee is absent	ご不在（null）なら代わりの値を使用
 なければ	??	Запасное значение при null	Fallback for null	null の場合の代替値
 なければ代入	??=	Присвоить только при null	Assign only if null	null のときだけ代入
 安全参照	?.	Доступ к члену при наличии объекта	Null-conditional member access	null 条件付きメンバーアクセス
@@ -550,6 +551,21 @@ xsさんの第(iさん)番	xs[i]	Элемент по индексу от нул�
 型指定(int, xさん)	(int)x	Явное приведение	Explicit cast	明示的キャスト
 「…」	{…}	Внутристрочные скобки	Inline braces	行内の波かっこ
 、	;	Разделитель внутри конструкции	Internal separator	構文内の区切り
+# Деловой этикет	Business etiquette	ビジネス敬語
+Demoと申します	assembly name	Скромно представиться на второй строке	Introduce the script humbly on line two	2 行目で謙虚に名乗る
+でございます	;	Торжественная форма です, в том числе при знакомстве	Formal です, also for introductions	自己紹介にも使える丁寧な「です」
+いたします	call();	Скромная форма ます при вызове	Humble ます for a call	呼び出しの謙譲表現
+xさま	x	Особо почтительное обращение вместо さん	Extra respect in place of さん	「さん」より丁寧な敬称
+お言葉ですが(p){	if (!(p))	Вежливо возразить, если условие ложно	Politely disagree when the condition is false	条件が偽なら丁重に反論
+あいにく{	else	К сожалению, иначе	Unfortunately, take the other branch	あいにく条件が成立しない場合
+次の方、お願いします	continue	Пригласить следующего	Invite the next person	次の方をお呼びする
+本日はここまでです	break	Закрыть заседание	End the meeting	本日の会議を終了
+お茶にします	await Task.Yield()	Уступить очередь на время чая	Yield for a tea break	お茶の間、実行を譲る
+お帰りの際に F()ます	defer	Проводить гостя при выходе	See a guest out on scope exit	ブロックを抜ける際にお見送り
+重ね重ね申し訳ございません	apology	Повторно принести извинения	Apologize once again	重ねてお詫び
+長話になってしまい、申し訳ございません	apology	Извиниться за долгий рассказ	Apologize for talking too long	話が長引いたことをお詫び
+何度もお詫びしてしまい、申し訳ございません	apology	Извиниться за частые извинения	Apologize for repeated apologies	お詫びの多さをお詫び
+お詫びにまでお時間を頂戴し、誠に申し訳ございません	apology	Извиниться за время, потраченное на извинения	Apologize for the time taken by apologies	お詫びに費やした時間をお詫び
 # Выбор и проверки	Selection and guards	分岐と条件
 (p)だったら{	if (p)	Выполнить при истине	Run when true	真なら実行
 もし(p){	if (p)	Короткая форма условия	Alternative condition form	条件の別表記

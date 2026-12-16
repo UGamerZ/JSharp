@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>J# 0.5</title>
+<title>J# 0.6</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#192b3d;--red:#b73622;--line:#dfdfd8;--muted:#586775;--paper:#fbfaf6;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
@@ -50,7 +50,7 @@ td:first-child{color:var(--red);font-weight:600}td:nth-child(2){font-family:var(
  th,td{padding:8px 4px;font-size:12px}h1{margin:10px 0 16px}
 }
 </style>
-<header><div class="bar"><div class="logo">J#<small>v0.5</small></div><nav id="tabs"></nav><nav id="lang"></nav></div></header>
+<header><div class="bar"><div class="logo">J#<small>v0.6</small></div><nav id="tabs"></nav><nav id="lang"></nav></div></header>
 <main><aside></aside><select id="jump"></select><article></article></main>
 <script>
 const {guide,groups,labels,examples,counts,tabs,meanings}=__DATA__;
@@ -65,7 +65,7 @@ function menu(){
  return files.map(k=>k+'.jsh');
 }
 function code(s,caption='J#',shell=false){
- const body=shell?esc(s):s.split(/("(?:\\.|[^"\\])*"|\/\/[^\n]*|今日は|ありがとうございました|お時間を頂戴し、申し訳ございません|です|ます|だったら|非公開|公開|保護|内部|ファイル限定)/g).map((v,i)=>i%2?(v.startsWith('"')||v.startsWith('/')?'<em>'+esc(v)+'</em>':'<b>'+esc(v)+'</b>'):esc(v)).join('');
+ const body=shell?esc(s):s.split(/("(?:\\.|[^"\\])*"|\/\/[^\n]*|今日は|ありがとうございました|と申します|いたします|でございます|お言葉ですが|お時間を頂戴し、申し訳ございません|です|ます|だったら|非公開|公開|保護|内部|ファイル限定)/g).map((v,i)=>i%2?(v.startsWith('"')||v.startsWith('/')?'<em>'+esc(v)+'</em>':'<b>'+esc(v)+'</b>'):esc(v)).join('');
  return '<figure><figcaption>'+esc(caption)+'<button data-copy>'+tr('Копировать','Copy','コピー')+'</button></figcaption><pre>'+body+'</pre></figure>';
 }
 function block([type,v]){

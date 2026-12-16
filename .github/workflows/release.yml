@@ -97,6 +97,10 @@ jobs:
           test "$("$exe" run examples/Hello.jsh | tr -d '\r')" = "Hello, world!"
           "$exe" run examples/Checks.jsh
           "$exe" check examples/Kissa.jsh
+          if [[ -f examples/Boardroom.jsh ]]; then
+            "$exe" run examples/Boardroom.jsh | grep -F "Minutes approved by paw print."
+            "$exe" check examples/Boardroom.jsh --keigo en | grep -F "Tea breaks 1"
+          fi
 
   attach:
     needs: smoke

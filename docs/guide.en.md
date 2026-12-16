@@ -1,12 +1,13 @@
-# J# 0.5 · Polite C#
+# J# 0.6 · Polite C#
 
-[Русский](README.ru.md) · [English](README.en.md) · [日本語](README.ja.md)
+[J#](../README.md) · [Русский](guide.ru.md) · [English](guide.en.md) · [日本語](guide.ja.md)
 
-[Offline reference](docs/reference.html) · [Dictionary (555)](docs/dictionary.en.md) · [Examples](#examples)
+[Offline reference](reference.html) · [Dictionary (570)](dictionary.en.md) · [Examples](#examples)
 
 - [Polite C#](#start)
 - [も and か · All or any](#checks)
 - [Etiquette and lines](#etiquette)
+- [The etiquette committee](#keigo)
 - [Names, types and .NET](#names)
 - [と · Lists of names](#groups)
 - [When to omit the subject](#topic)
@@ -28,7 +29,7 @@
 
 J# combines C# types, expressions and blocks with Japanese particles. A program greets the reader, introduces itself and says thank you. The compiler checks those three lines. Only explicit calls produce output.
 
-[`Hello.jsh`](examples/Hello.jsh)
+[`Hello.jsh`](../examples/Hello.jsh)
 
 ```jsh
 今日は
@@ -61,7 +62,7 @@ The `words` command performs a substring search. A language flag includes descri
 
 Use `も` when every test must pass and `か` when any match is enough. Group the left side for several variables or the right side for several acceptable values. A single trailing `さん` covers a chain of simple names.
 
-[`Checks.jsh`](examples/Checks.jsh)
+[`Checks.jsh`](../examples/Checks.jsh)
 
 ```jsh
 今日は
@@ -99,9 +100,77 @@ Use `== != < <= > >=`, Boolean values or multiple subjects before `型判定`. L
 
 ## Etiquette and lines
 
-Write `今日は` on line 1 and the assembly name followed by `です` on line 2. The file name may differ. End with `ありがとうございました`. Every line numbered 20, 40, 60 and so on must contain `お時間を頂戴し、申し訳ございません`. Blank lines, comments and apologies all count. Move a farewell on line 20 to line 21.
+Write `今日は` on line 1 and the assembly name followed by `です` on line 2. The file name may differ. End with `ありがとうございました`. Every twentieth line needs an apology. The standard form is `お時間を頂戴し、申し訳ございません`. Blank lines, comments and apologies all count. Move a farewell on line 20 to line 21.
 
 Use one statement per line. Declarations, updates and assignments end in `です`, even with a call on the right. Standalone calls and verbal commands end in `ます`. Headers end in `{`. Closing `}` and `//` comments need no suffix.
+
+<a id="keigo"></a>
+
+## The etiquette committee
+
+A three-line program can bow and leave. Introduce yourself on line two with `と申します` (“allow me to introduce myself”) or `でございます`. An empty program prints nothing.
+
+```jsh
+今日は
+Bowと申します
+ありがとうございました
+```
+
+Use `さま` in place of `さん`, including in groups like `xもyさま`. For extra ceremony use `でございます` in place of `です` and end a call with `いたします` instead of `ます`. One bow per variable, please.
+
+[`Boardroom.jsh`](../examples/Boardroom.jsh)
+
+```jsh
+今日は
+Boardroomと申します
+
+stringのdirectorはnullでございます
+stringのchairはdirectorさま ご不在なら "The office cat"でございます
+コンソールで一行出力(chairさま + " will chair the meeting.")いたします
+お帰りの際に コンソールで一行出力("Minutes approved by paw print.")いたします
+
+boolのhasAgendaはfalseです
+お言葉ですが(hasAgendaさま){
+    コンソールで一行出力("We forgot the agenda.")いたします
+    お茶にします
+}
+
+iは1から5まで{
+    (iさん == 2)だったら{
+        次の方、お願いします
+    }
+    (iさん == 4)だったら{
+        お時間を頂戴し、申し訳ございません
+        本日はここまでです
+    }あいにく{
+        コンソールで一行出力("Speaker " + iさん)ます
+    }
+}
+ありがとうございました
+```
+
+If the director is absent, `ご不在なら` gives the chair to the cat. Its right operand runs only on null. `お言葉ですが(p){` politely objects when p is false. `あいにく` opens the else branch. `次の方、お願いします` skips the rest of this iteration. `本日はここまでです` ends the nearest loop or switch.
+
+`お茶にします` expands to `await Task.Yield()`. Use it at the top level or in an async function. It queues the continuation with no fixed delay. Like `帰りに`, `お帰りの際に` defers a call until the block exits.
+
+```sh
+./jsharp check examples/Boardroom.jsh --keigo en
+./jsharp check examples/Boardroom.jsh --keigo ja
+./jsharp check examples/Boardroom.jsh --keigo ru
+./jsharp polish examples/Kissa.jsh --keigo > Polite.jsh
+```
+
+`check --keigo` stamps the report after a successful check. The default language is Russian. It counts written honorifics, apologies and tea breaks. A shared `さま` counts once. The script never runs and strings and comments are ignored.
+
+Plain `polish` repeats the first apology. With `--keigo` it follows this list and repeats the last phrase after line 100. Any of the five is valid on every twentieth line.
+
+```jsh
+ 20   お時間を頂戴し、申し訳ございません
+ 40   重ね重ね申し訳ございません
+ 60   長話になってしまい、申し訳ございません
+ 80   何度もお詫びしてしまい、申し訳ございません
+100   お詫びにまでお時間を頂戴し、誠に申し訳ございません
+```
 
 <a id="names"></a>
 
@@ -138,7 +207,7 @@ Separate word operators with spaces. Names can use Latin, Cyrillic, kanji and ka
 | `ファイル` | `File` | File operations |
 | `例外` | `Exception` | Base exception |
 
-[.NET types and namespaces (120)](docs/dictionary.en.md#type)
+[.NET types and namespaces (120)](dictionary.en.md#type)
 
 <a id="groups"></a>
 
@@ -146,7 +215,7 @@ Separate word operators with spaces. Names can use Latin, Cyrillic, kanji and ka
 
 Share the type and the honorific. A common initializer runs once per name, left to right. The singers in `Duet.jsh` are separate objects. When assigning several values at once with `は`, all right-hand values are read before any target changes.
 
-[`Trio.jsh`](examples/Trio.jsh)
+[`Trio.jsh`](../examples/Trio.jsh)
 
 ```jsh
 今日は
@@ -186,7 +255,7 @@ Supply one value for all names or one value per name. Compound assignments and c
 
 The block `miloさんについて` establishes a topic. Inside, `でName` is a field of that object and `それさん` is the object itself. The topic expression runs once. A reference stays a reference, a value type is copied. Use `があれば` if the value may be null.
 
-[`Cat.jsh`](examples/Cat.jsh)
+[`Cat.jsh`](../examples/Cat.jsh)
 
 ```jsh
 今日は
@@ -228,7 +297,7 @@ file                ファイル限定
 
 `保護 内部` permits access from the same assembly or a derived type. With `非公開 保護`, derived types must be in the same assembly. The declaring type always has access. `ファイル限定` applies to top-level types. Omitted modifiers use C# defaults.
 
-[`Access.jsh`](examples/Access.jsh)
+[`Access.jsh`](../examples/Access.jsh)
 
 ```jsh
 今日は
@@ -260,7 +329,7 @@ A method starts with `公開 intのRead(){`. Use `公開 Orderの初期化(int�
 
 Most C# symbols can be written directly or replaced by Japanese words. The dictionary groups them by operation. Substitution precedes C# parsing, preserving C# precedence, associativity, overload resolution, types and evaluation order. The grouping particles `も` and `か` have their own expansion rule.
 
-[`Operators.jsh`](examples/Operators.jsh)
+[`Operators.jsh`](../examples/Operators.jsh)
 
 ```jsh
 今日は
@@ -298,7 +367,7 @@ int[]のcopyは[区間 itemsさん, 99]です
 
 `安全参照` and `安全添字` guard only against null. An invalid array index still throws. Postfix `非ヌル` suppresses a compiler warning without checking at runtime. In a slice `区間` excludes the upper bound. In a collection expression it spreads a sequence.
 
-[Operators (59)](docs/dictionary.en.md#operator)
+[Operators (60)](dictionary.en.md#operator)
 
 <a id="types"></a>
 
@@ -306,7 +375,7 @@ int[]のcopyは[区間 itemsさん, 99]です
 
 `型指定(T, valueさん)` is an explicit cast. `型変換` is `as` and `型判定` is `is`. Use `型情報(T)` for type metadata, `型の大きさ(T)` for byte size, `既定値(T)` for the default value and `名前取得(xさん)` for the symbol name. Indices start at zero.
 
-[`Types.jsh`](examples/Types.jsh)
+[`Types.jsh`](../examples/Types.jsh)
 
 ```jsh
 今日は
@@ -332,7 +401,7 @@ Parentheses handle grouping, calls and tuples. Square brackets handle indexing, 
 
 Write a condition as `(pさん)だったら{` or `もし(pさん){`. Continue with `}でなければ(qさん)だったら{` and `}でなければ{`. Use `(pさん)の間{` for a pre-test loop. A `まず` loop runs at least once. Separate the three optional parts of `繰り返し` with `、`.
 
-[`Flow.jsh`](examples/Flow.jsh)
+[`Flow.jsh`](../examples/Flow.jsh)
 
 ```jsh
 今日は
@@ -357,7 +426,7 @@ totalさんで分岐{
 
 `抜けます` exits the nearest loop or switch. `次へ進みます` continues the loop. Jump to `doneの場所です` with `doneへ移ります`. Inside a switch use `1の場合へ移ります` or `それ以外へ移ります`. C# forbids implicit fall-through between nonempty cases.
 
-[Grammar and constructs (75)](docs/dictionary.en.md#syntax)
+[Grammar and constructs (89)](dictionary.en.md#syntax)
 
 <a id="patterns"></a>
 
@@ -365,7 +434,7 @@ totalさんで分岐{
 
 `で分岐` starts a statement. `で選ぶ` returns the result of the first matching pattern. `写す` separates a pattern from its result, and `_` matches anything. Use `のとき` for guards and `かつ型`, `または型`, `否定型` for pattern combinations.
 
-[`Patterns.jsh`](examples/Patterns.jsh)
+[`Patterns.jsh`](../examples/Patterns.jsh)
 
 ```jsh
 今日は
@@ -394,7 +463,7 @@ codeさんで選ぶ「200 または型 201 写す "OK", _ 写す "Other"」
 
 The filter `のうち(>= 60)だけ` tests the current item. The projection `を(+ 5)にして` adds five to it. Finish the chain with `の上位3件` to take the three highest results in descending order. Use `の下位3件` for the three lowest in ascending order.
 
-[`Grades.jsh`](examples/Grades.jsh)
+[`Grades.jsh`](../examples/Grades.jsh)
 
 ```jsh
 今日は
@@ -424,7 +493,7 @@ varのselectedはitemsさんのうち(== 1か3)だけを2つずつです
 
 `3回{` repeats a block three times. `iは5から1まで{` counts down from 5 through 1, inclusive. Swap the bounds to count up. `を番号付きで` gives a zero-based index. `を一緒に` pairs items by position until the shortest sequence ends.
 
-[`Leaderboard.jsh`](examples/Leaderboard.jsh)
+[`Leaderboard.jsh`](../examples/Leaderboard.jsh)
 
 ```jsh
 今日は
@@ -464,7 +533,7 @@ argsさんで先頭又既定()があれば(guest){
 
 Write the return type, `の`, the function name and its parameters. `xさんを返します` returns a value. `返します` exits without one. In an iterator, `を順に返します` produces one item and suspends execution until the next request. `列挙終了します` ends the sequence.
 
-[`Iterator.jsh`](examples/Iterator.jsh)
+[`Iterator.jsh`](../examples/Iterator.jsh)
 
 ```jsh
 今日は
@@ -486,7 +555,7 @@ Iteratorです
 
 In a lambda, `写す` is the C# arrow. A LINQ query starts with `取得元`, filters with `条件抽出`, sorts with `順序` and projects with `射影`. The example returns the squares of even numbers in descending order.
 
-[`Query.jsh`](examples/Query.jsh)
+[`Query.jsh`](../examples/Query.jsh)
 
 ```jsh
 今日は
@@ -504,7 +573,7 @@ varのevensは取得元 x 対象内 itemsさん 条件抽出 xさん 余り 2 �
 
 `使用` disposes a resource on exit. `排他` holds a lock for the block. `失敗したら` catches an exception and `のとき` adds a filter. Inside a handler, `再送出します` rethrows the original exception. `最後に` runs even on failure.
 
-[`Resources.jsh`](examples/Resources.jsh)
+[`Resources.jsh`](../examples/Resources.jsh)
 
 ```jsh
 今日は
@@ -527,7 +596,7 @@ varのgateは新しいobject()です
 
 `帰りに` defers a call until the block exits, including early return via `お先に失礼します` and exceptions. The last deferred call runs first. Variables are read when the call runs.
 
-[`Matcha.jsh`](examples/Matcha.jsh)
+[`Matcha.jsh`](../examples/Matcha.jsh)
 
 ```jsh
 今日は
@@ -549,7 +618,7 @@ guestsさんのうち(それさん != lateさん)だけを2つずつの各pair�
 
 `非同期` marks an async function. `待機` awaits completion. `非同期各` consumes items as they arrive. `待機 使用` awaits resource disposal. C# disallows awaiting inside `排他`.
 
-[`Async.jsh`](examples/Async.jsh)
+[`Async.jsh`](../examples/Async.jsh)
 
 ```jsh
 今日は
@@ -571,7 +640,7 @@ AsyncDemoです
 
 ## Compatibility and tooling
 
-J# 0.5 translates one UTF-8 file to C# and validates it with Roslyn from .NET SDK 10. The dialect is line-oriented. Multiline expressions, string interpolation, preprocessor directives and package imports are unsupported. The dictionary covers a subset of .NET. J# diagnostics are mainly in Russian.
+J# 0.6 translates one UTF-8 file to C# and validates it with Roslyn from .NET SDK 10. The dialect is line-oriented. Multiline expressions, string interpolation, preprocessor directives and package imports are unsupported. The dictionary covers a subset of .NET. J# diagnostics are mainly in Russian.
 
 Run only trusted scripts. `run` executes them in the compiler process with your permissions. Blocks marked `非安全` allow pointers and `固定` pins an object in memory. Use `emit` to inspect generated code without running it.
 
@@ -592,4 +661,4 @@ python3 tools/package.py
 
 ## Examples
 
-[Access](examples/Access.jsh) · [Async](examples/Async.jsh) · [Cat](examples/Cat.jsh) · [Checks](examples/Checks.jsh) · [Context](examples/Context.jsh) · [Duet](examples/Duet.jsh) · [FizzBuzz](examples/FizzBuzz.jsh) · [Flow](examples/Flow.jsh) · [Grades](examples/Grades.jsh) · [Hello](examples/Hello.jsh) · [Iterator](examples/Iterator.jsh) · [Kissa](examples/Kissa.jsh) · [Leaderboard](examples/Leaderboard.jsh) · [Matcha](examples/Matcha.jsh) · [Operators](examples/Operators.jsh) · [Patterns](examples/Patterns.jsh) · [Query](examples/Query.jsh) · [Resources](examples/Resources.jsh) · [Trio](examples/Trio.jsh) · [Types](examples/Types.jsh)
+[Access](../examples/Access.jsh) · [Async](../examples/Async.jsh) · [Boardroom](../examples/Boardroom.jsh) · [Cat](../examples/Cat.jsh) · [Checks](../examples/Checks.jsh) · [Context](../examples/Context.jsh) · [Duet](../examples/Duet.jsh) · [FizzBuzz](../examples/FizzBuzz.jsh) · [Flow](../examples/Flow.jsh) · [Grades](../examples/Grades.jsh) · [Hello](../examples/Hello.jsh) · [Iterator](../examples/Iterator.jsh) · [Kissa](../examples/Kissa.jsh) · [Leaderboard](../examples/Leaderboard.jsh) · [Matcha](../examples/Matcha.jsh) · [Operators](../examples/Operators.jsh) · [Patterns](../examples/Patterns.jsh) · [Query](../examples/Query.jsh) · [Resources](../examples/Resources.jsh) · [Trio](../examples/Trio.jsh) · [Types](../examples/Types.jsh)

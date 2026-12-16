@@ -31,7 +31,7 @@ class Compiler(unittest.TestCase):
         cls.command = [cls.dotnet, DLL]
 
     def test_version(self):
-        self.assertEqual(subprocess.check_output([*self.command, "--version"], encoding="utf8").strip(), "J# 0.5.0")
+        self.assertEqual(subprocess.check_output([*self.command, "--version"], encoding="utf8").strip(), "J# 0.6.0")
 
     def cli(self, source, command="run", *args, fail=False):
         with tempfile.TemporaryDirectory(dir=ROOT / "tests") as folder:
@@ -47,6 +47,7 @@ class Compiler(unittest.TestCase):
 
     def test_examples(self):
         for name, output in {
+            "Boardroom": "The office cat will chair the meeting.\nWe forgot the agenda.\nSpeaker 1\nSpeaker 3\nMinutes approved by paw print.",
             "Access": "15",
             "Trio": "63\n31\n11\n21",
             "Duet": "Aki ♪\nRen ♪",
@@ -247,6 +248,86 @@ varのpは新しいPair()「Xは8」です
     コンソールで出力(bufferさん[0])ます
 }"""
         self.assertEqual(self.cli(script(code)), "45")
+
+    def test_keigo_apology_ladder(self):
+        raw = script("// agenda\n" * 116 + 'コンソールで出力("OK")いたします')
+        formal = self.cli(raw, "polish", "--keigo")
+        phrases = [SORRY, "重ね重ね申し訳ございません", "長話になってしまい、申し訳ございません",
+                   "何度もお詫びしてしまい、申し訳ございません",
+                   "お詫びにまでお時間を頂戴し、誠に申し訳ございません"]
+        self.assertEqual(formal.splitlines()[19::20], phrases + phrases[-1:])
+        self.assertEqual(self.cli(formal, "polish", "--keigo"), formal)
+        self.assertEqual(self.cli(formal, "polish"), self.cli(raw, "polish"))
+        self.assertEqual(self.cli(formal), "OK")
+        self.assertIn("Отдел извинений", self.cli(formal, "check", "--keigo"))
+        for index, phrase in enumerate(phrases, 1):
+            broken = formal.replace(phrase, "// " + phrase, 1)
+            error = self.cli(broken, "check", fail=True)
+            self.assertIn(f"({20 * index})", error)
+            self.assertIn(phrase, error)
+
+    def test_keigo_report_is_static_and_localized(self):
+        body = """// お茶にします directorさま
+stringのtextは"お茶にします さま さん"でございます
+intのaとbは1です
+(aもbさま == 1)だったら{
+    新しい例外("must not run")を投げます
+}
+2回{
+    お茶にします
+}"""
+        for locale, text in [("ru", "Обращений — 1, извинений — 0, чаепитий — 1"),
+                             ("en", "Honorifics 1 · Apologies 0 · Tea breaks 1"),
+                             ("ja", "敬称 1 回 · お詫び 0 回 · お茶 1 回")]:
+            out = self.cli(script(body), "check", "--keigo", locale)
+            self.assertIn(text, out)
+            self.assertIn("㊞ Test", out)
+        self.assertNotIn("㊞", self.cli(script(body), "check"))
+        self.assertEqual(self.cli(script("コンソールで出力(argsさん[0])ます"), "run", "--keigo"), "--keigo")
+
+    def test_keigo_shortcuts(self):
+        code = """stringのFallback(){
+    コンソールで出力("F")いたします
+    "x"を返します
+}
+stringのtitleは"CEO"でございます
+コンソールで出力(titleさま ご不在なら Fallback())いたします
+intのaとbは1と0でございます
+お言葉ですが(aもbさま == 1){
+    コンソールで出力("!")いたします
+}あいにく{
+    コンソールで出力("?")ます
+}
+お言葉ですが(aかbさま == 1){
+    コンソールで出力("!")ます
+}あいにく{
+    コンソールで出力("OK")ます
+}"""
+        for ending in ("と申します", "でございます"):
+            source = self.polished(code).replace("Testです", "Test" + ending + "。 // name")
+            self.assertEqual(self.cli(source), "CEO!OK")
+            self.assertIn("㊞ Test ·", self.cli(source, "check", "--keigo"))
+
+    def test_tea_and_defer(self):
+        body = """お帰りの際に コンソールで出力("C")いたします
+コンソールで出力("A")ます
+お茶にします
+お帰りの際に コンソールで出力("B")ます
+お先に失礼します"""
+        self.assertEqual(self.cli(script(body)), "ABC")
+        self.assertIn("Task.Yield()", self.cli(script(body), "emit"))
+        self.assertIn("茶室", self.cli(script("お茶にします\nお茶にします"), "check", "--keigo", "ja"))
+
+    def test_manners_diagnostics(self):
+        for line, hint in [("コンソールで出力(xさんさま)ます", "уже поклонилась"),
+                           ("コンソールで出力(xさまさま)ます", "уже поклонилась"),
+                           ("コンソールで出力(x)ます", "xさん"), ("お茶にしです", "お茶にします"),
+                           ("本日はここまでます", "本日はここまでです")]:
+            error = self.cli(script("intのxは1です\n" + line), "check", fail=True)
+            self.assertIn("(4)", error)
+            self.assertIn(hint, error)
+        self.assertEqual(self.cli("今日は\nBowと申します\nありがとうございました"), "")
+        self.assertIn("No variables were disturbed", self.cli(script("// Hi"), "check", "--keigo", "en"))
 
     def test_boundaries(self):
         raw = script("//\n" * 96 + 'コンソールで一行出力("OK")ます')
@@ -551,7 +632,7 @@ namesさんについて{
             self.assertIn(word, out)
             out = subprocess.check_output([*self.command, "words", "--"+language], encoding="utf-8")
             rows = [line.split("\t") for line in out.splitlines()]
-            self.assertGreaterEqual(len(rows), 555)
+            self.assertGreaterEqual(len(rows), 570)
             self.assertTrue(all(len(row) == 3 and row[2].strip() for row in rows))
             self.assertIn(["非公開", "private"], [row[:2] for row in rows])
 

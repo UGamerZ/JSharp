@@ -64,7 +64,8 @@ for line in (root/"src/Vocabulary.txt").read_text(encoding="utf8").splitlines():
 counts = {k: sum(len(g["rows"]) for g in groups if g["section"] == k) for k in labels}
 assert all(counts.values())
 total = sum(counts.values())
-readmes = ["README.ru.md", "README.en.md", "README.ja.md"]
+readmes = ["README.ru.md", "README.md", "README.ja.md"]
+guides = [f"guide.{lang}.md" for lang in locales]
 books = [f"dictionary.{lang}.md" for lang in locales]
 
 
@@ -85,9 +86,9 @@ def write(path, sections):
 
 
 for i, lang in enumerate(locales):
-    title = f"J# 0.5 · {guide[0]['title'][i]}"
-    manual = [f"# {title}", links(readmes),
-              f"[{offline[i]}](docs/reference.html) · [{dictionaries[i]} ({total})](docs/{books[i]}) · [{samples[i]}](#examples)",
+    title = f"J# 0.6 · {guide[0]['title'][i]}"
+    manual = [f"# {title}", f"[J#](../{readmes[i]}) · " + links(guides),
+              f"[{offline[i]}](reference.html) · [{dictionaries[i]} ({total})]({books[i]}) · [{samples[i]}](#examples)",
               "\n".join(f"- [{g['title'][i]}](#{g['id']})" for g in guide)]
     for g in guide:
         manual.append(f"""<a id="{g['id']}"></a>\n\n## {g['title'][i]}""")
@@ -95,7 +96,7 @@ for i, lang in enumerate(locales):
             if kind == "p":
                 manual.append(value[i])
             elif kind == "example":
-                manual.append(f"[`{value}.jsh`](examples/{value}.jsh)\n\n```jsh\n{examples[value]}\n```")
+                manual.append(f"[`{value}.jsh`](../examples/{value}.jsh)\n\n```jsh\n{examples[value]}\n```")
             else:
                 manual.append(f"```{kind}\n{value}\n```")
         if g["id"] == "names":
@@ -103,12 +104,12 @@ for i, lang in enumerate(locales):
             manual.append(table([r for h in groups if h["section"] == "type" for r in h["rows"] if r[1] in common], i))
         if g["id"] in ("names", "arithmetic", "flow"):
             k = {"names":"type", "arithmetic":"operator", "flow":"syntax"}[g["id"]]
-            manual.append(f"[{labels[k][i]} ({counts[k]})](docs/{books[i]}#{k})")
+            manual.append(f"[{labels[k][i]} ({counts[k]})]({books[i]}#{k})")
     manual += [f'<a id="examples"></a>\n\n## {samples[i]}',
-               " · ".join(f"[{key}](examples/{key}.jsh)" for key in examples)]
-    write(root/readmes[i], manual)
-    book = [f"# J# 0.5 · {dictionaries[i]} ({total})", links(books),
-            f"[{titles[i]}](../{readmes[i]}) · [{offline[i]}](reference.html)",
+               " · ".join(f"[{key}](../examples/{key}.jsh)" for key in examples)]
+    write(docs/guides[i], manual)
+    book = [f"# J# 0.6 · {dictionaries[i]} ({total})", links(books),
+            f"[J#](../{readmes[i]}) · [{titles[i]}]({guides[i]}) · [{offline[i]}](reference.html)",
             "\n".join(f"- [{label[i]} ({counts[key]})](#{key})" for key, label in labels.items())]
     for key, label in labels.items():
         book.append(f'<a id="{key}"></a>\n\n## {label[i]}')
@@ -122,4 +123,4 @@ data = dict(guide=guide, groups=groups, labels=labels, examples=examples, counts
 template = (root/"tools/reference.html").read_text(encoding="utf8")
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 (docs/"reference.html").write_text(template.replace("__DATA__", blob), encoding="utf8")
-print(f"J# 0.5 · {len(guide)} chapters · {total} entries · {len(examples)} examples · {', '.join(locales)}")
+print(f"J# 0.6 · {len(guide)} chapters · {total} entries · {len(examples)} examples · {', '.join(locales)}")

@@ -1,16 +1,57 @@
-# J# 0.5.0 · 今日は
+# J# 0.6.0 · 敬語
 
-**English** · [Guide](https://github.com/UGamerZ/JSharp/blob/v0.5.0/README.en.md)
+[English](https://github.com/UGamerZ/JSharp/blob/v0.6.0/docs/guide.en.md#keigo) · [日本語](https://github.com/UGamerZ/JSharp/blob/v0.6.0/docs/guide.ja.md#keigo) · [Русский](https://github.com/UGamerZ/JSharp/blob/v0.6.0/docs/guide.ru.md#keigo)
 
-Try `も` for all, `か` for any and `と` for lists. The compiler translates J# to C# with Roslyn and enforces a formal apology every 20 lines. The archive includes .NET 10, 20 examples and a searchable offline reference with 555 entries.
+```jsh
+今日は
+Boardroomと申します
+stringのdirectorはnullでございます
+stringのchairはdirectorさま ご不在なら "The office cat"でございます
+コンソールで一行出力(chairさま + " will chair the meeting.")いたします
+ありがとうございました
+```
 
-**日本語** · [ガイド](https://github.com/UGamerZ/JSharp/blob/v0.5.0/README.ja.md)
+## English
 
-`も` はすべて、`か` はいずれか、`と` は列挙を表します。J# は Roslyn で C# に変換され、20 行ごとにおわびが必要です。.NET 10、20 本のサンプル、555 項目を検索できるオフライン辞書を同梱しています。
+The director is absent, so the office cat takes the chair. Run `Boardroom.jsh` to see who signs the minutes.
 
-**Русский** · [Руководство](https://github.com/UGamerZ/JSharp/blob/v0.5.0/README.ru.md)
+- Introduce yourself with `と申します`, address variables with `さま` and disagree with `お言葉ですが`.
+- Take a tea break with `お茶にします`. It yields control with `await Task.Yield()`.
+- `polish` still inserts the standard apology every 20 lines. Add `--keigo` for five increasingly elaborate apologies. By line 100 the program apologizes for the time it took to apologize.
+- `check` with `--keigo en` issues an etiquette report without running the script. A three-line greeting, introduction and farewell now compile on their own.
 
-`も` проверяет все значения, `か` ищет хотя бы одно совпадение, `と` объединяет имена. Компилятор переводит J# в C# через Roslyn и требует извинения каждые 20 строк. В каждом архиве есть .NET 10, 20 примеров и офлайн-справочник с поиском по 555 статьям.
+## 日本語
+
+部長がご不在のため、猫が議長を務めます。議事録に誰が判を押すかは `Boardroom.jsh` を実行してお確かめください。
+
+- `と申します` で名乗り、変数には `さま` を付け、反論するときは `お言葉ですが` を使えます。
+- `お茶にします` は `await Task.Yield()` でほかの処理に実行を譲ります。
+- `polish` は従来どおり 20 行ごとにお詫びを挿入します。`--keigo` を付けると 5 段階で丁寧になり、100 行目にはお詫びにかかった時間までお詫びします。
+- `check` に `--keigo ja` を付けると、スクリプトを実行せずに礼儀の報告書を発行します。あいさつ、自己紹介、お礼の 3 行だけでもコンパイルできます。
+
+## Русский
+
+Директор отсутствует, поэтому председательствует офисный кот. Запустите `Boardroom.jsh`, чтобы узнать, кто заверит протокол.
+
+- Представляйтесь через `と申します`, обращайтесь к переменным через `さま` и вежливо возражайте через `お言葉ですが`.
+- Команда `お茶にします` объявляет перерыв на чай и уступает управление через `await Task.Yield()`.
+- Обычный `polish` по-прежнему вставляет извинения каждые 20 строк. С `--keigo` они проходят пять стадий. На сотой строке программа извиняется за время, потраченное на извинения.
+- Команда `check` с флагом `--keigo ru` выдаёт отчёт об этикете без запуска скрипта. Теперь можно написать программу из приветствия, представления и благодарности.
+
+### Windows · PowerShell
+
+```powershell
+.\jsharp.exe run examples\Boardroom.jsh
+.\jsharp.exe check examples\Boardroom.jsh --keigo en
+```
+
+### Linux · macOS
+
+```sh
+./jsharp run examples/Boardroom.jsh
+./jsharp check examples/Boardroom.jsh --keigo en
+./jsharp polish examples/Kissa.jsh --keigo > Polite.jsh
+```
 
 | Platform | Intel / AMD | Arm / Apple silicon |
 |---|---|---|
@@ -18,30 +59,8 @@ Try `も` for all, `か` for any and `と` for lists. The compiler translates J#
 | macOS | `osx-x64.tar.gz` | `osx-arm64.tar.gz` |
 | Linux (glibc) | `linux-x64.tar.gz` | `linux-arm64.tar.gz` |
 
-### Quick start · 実行方法 · Запуск
+Extract the entire archive. Only run trusted scripts. Windows and macOS builds have no publisher signature or notarization. Diagnostics are mainly in Russian.
 
-Extract the full archive and open a terminal there. See `START.md` for instructions.<br>
-すべて展開し、展開先でターミナルを開きます。詳細は `START.md` をご覧ください。<br>
-Распакуйте архив целиком и откройте терминал в полученной папке. Подробности в `START.md`.
+すべて展開し、信頼できるスクリプトだけを実行してください。Windows 版と macOS 版には発行元の署名や公証がありません。診断は主にロシア語です。
 
-**Windows**
-```powershell
-.\jsharp.exe run examples\Hello.jsh
-```
-
-**macOS · Linux**
-```sh
-./jsharp run examples/Hello.jsh
-```
-
-### Notes · 注意点 · Ограничения
-
-- J# supports a line-oriented subset of C#. Diagnostics are mainly in Russian. Scripts run with your permissions. Only run trusted code.
-- J# は行単位で C# の一部に対応します。診断は主にロシア語です。利用者の権限で動作するため、信頼できるコードだけを実行してください。
-- J# поддерживает построчное подмножество C#. Диагностика в основном на русском. Запускайте только доверенный код, он выполняется с вашими правами.
-
-[GitHub Actions · Windows / macOS / Linux × x64 / ARM64](https://github.com/UGamerZ/JSharp/actions/runs/49899917741)
-
-All six packaged compilers ran `Hello.jsh` and `Checks.jsh` and validated `Kissa.jsh`. Windows and macOS builds have no publisher signature or notarization.<br>
-全 6 環境で配布用のコンパイラーを使って `Hello.jsh` と `Checks.jsh` を実行し、`Kissa.jsh` を検査しました。Windows 版と macOS 版には発行元の署名や公証がありません。<br>
-На всех шести платформах запустили `Hello.jsh` и `Checks.jsh` и проверили `Kissa.jsh` с помощью компилятора из архива. У сборок Windows и macOS нет подписи издателя и нотариализации.
+Распакуйте архив целиком. Запускайте только доверенные скрипты. У сборок Windows и macOS нет подписи издателя и нотариализации. Диагностика в основном на русском.
